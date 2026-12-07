@@ -4,7 +4,8 @@ import { setup, newGame, autoplay } from './helpers.js';
 
 test('works offline after first load, with no outside requests', async ({ page, context, baseURL }) => {
   const outside = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost')) outside.push(r.url()); });
+  const origin = new URL(baseURL).origin;
+  page.on('request', (r) => { if (!r.url().startsWith(origin)) outside.push(r.url()); });
   await setup(page);
   await page.goto('./');
   await expect(page.getByTestId('offline-badge')).toHaveText(/Ready offline/, { timeout: 30_000 });
