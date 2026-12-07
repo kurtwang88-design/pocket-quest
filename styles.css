@@ -414,3 +414,30 @@ details.gm p { margin: 6px 0; }
   .topbar, .actions, .party, .gm, #overlay { display: none !important; }
   body { background: #fff; }
 }
+
+/* ---------- purse & shop ---------- */
+.purse { font-weight: 800; font-size: 15px; background: #fff3c4; border: 2px solid #e8c45a; border-radius: 99px; padding: 3px 9px; white-space: nowrap; }
+.purse-box { background: #fff3c4; border: 2px solid #e8c45a; border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.coins { font-size: 22px; letter-spacing: 1px; }
+.coins i { font-size: 15px; color: var(--muted); }
+.purse-n { margin-left: auto; font-weight: 800; }
+.shop-tabs { align-self: center; }
+.shop-tabs button { min-width: 110px; }
+.shop-for { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; justify-content: center; }
+.shop-for img { width: 44px; height: 44px; border-radius: 12px; background: #eaf5ff; }
+.shop-for small { color: var(--muted); font-size: 15px; }
+.shop { display: flex; flex-direction: column; gap: 10px; }
+.shop-item { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 10px; }
+.shop-item.owned { border-color: var(--grass); background: #eefaf0; }
+.shop-icon { font-size: 44px; width: 56px; text-align: center; flex: none; }
+.shop-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.shop-info b { font-size: 19px; }
+.shop-info small { color: var(--muted); font-size: 14px; }
+.price { font-size: 15px; letter-spacing: 1px; }
+.shop-item .btn { flex: none; max-width: 136px; font-size: 15px; padding: 8px 10px; }
+.kid-opt img { border-radius: 14px; background: #eaf5ff; }
+
+.coin { display: inline-block; width: 1em; height: 1em; border-radius: 50%; vertical-align: -0.15em; margin: 0 1px;
+  background: radial-gradient(circle at 35% 30%, #fff6c2 0 18%, #ffd23f 45%, #e0a100 100%); box-shadow: inset 0 0 0 2px #c98a00; }
+.coins .coin { width: 22px; height: 22px; }
+.coins em { font-size: 15px; color: var(--muted); }

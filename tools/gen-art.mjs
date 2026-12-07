@@ -291,4 +291,66 @@ write('mother-dragon.svg', svg('0 0 200 200', `<circle cx="100" cy="100" r="100"
 const icon = `<rect width="200" height="200" rx="44" fill="#3a9be0"/><path d="M100 22 L168 46 L164 112 Q158 160 100 182 Q42 160 36 112 L32 46 Z" fill="#ffc93c" ${S}/>
   <rect x="62" y="64" width="76" height="76" rx="16" fill="#fff" ${S}/>${[[80, 82], [120, 82], [100, 102], [80, 122], [120, 122]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${INK}"/>`).join('')}`;
 writeFileSync(join(root, 'icons', 'icon.svg'), svg('0 0 200 200', icon));
+
+// ---------- shopkeepers (added for the shop update) ----------
+function hedgehog() {
+  const spikes = Array.from({ length: 13 }, (_, i) => {
+    const a = Math.PI * (0.95 + i * 0.085);
+    const x1 = 100 + Math.cos(a) * 62, y1 = 112 + Math.sin(a) * 62;
+    const x2 = 100 + Math.cos(a) * 92, y2 = 112 + Math.sin(a) * 92;
+    const a2 = a + 0.12;
+    return `<path d="M${x1} ${y1} L${x2} ${y2} L${100 + Math.cos(a2) * 62} ${112 + Math.sin(a2) * 62} Z" fill="#7a5233" ${s3}/>`;
+  }).join('');
+  return `${spikes}<ellipse cx="100" cy="122" rx="66" ry="60" fill="#8f6440" ${S}/>
+  <ellipse cx="100" cy="132" rx="46" ry="44" fill="#f3d9b1" ${S}/>
+  <path d="M60 150 L140 150 L134 198 L66 198 Z" fill="#5fb3e8" ${S}/><path d="M72 150 Q100 166 128 150" fill="none" stroke="#fff" stroke-width="4"/>
+  <circle cx="84" cy="118" r="6" fill="${INK}"/><circle cx="116" cy="118" r="6" fill="${INK}"/><circle cx="86" cy="116" r="2" fill="#fff"/><circle cx="118" cy="116" r="2" fill="#fff"/>
+  <ellipse cx="100" cy="134" rx="8" ry="6" fill="${INK}"/><path d="M90 142 Q100 150 110 142" fill="none" ${s3}/>${cheeks(132, 26)}
+  <circle cx="70" cy="96" r="9" fill="#f3d9b1" ${s3}/><circle cx="130" cy="96" r="9" fill="#f3d9b1" ${s3}/>`;
+}
+function gull() {
+  return `<path d="M40 120 Q20 150 50 170 Q70 150 70 130 Z" fill="#b9c4cc" ${S}/><path d="M160 120 Q180 150 150 170 Q130 150 130 130 Z" fill="#b9c4cc" ${S}/>
+  <ellipse cx="100" cy="140" rx="54" ry="56" fill="#fff" ${S}/>
+  <ellipse cx="100" cy="76" rx="40" ry="38" fill="#fff" ${S}/>
+  <path d="M124 82 L172 92 L124 100 Z" fill="#ffc93c" ${S}/><circle cx="160" cy="92" r="4" fill="#e8505b"/>
+  <circle cx="92" cy="72" r="7" fill="${INK}"/><circle cx="114" cy="72" r="7" fill="${INK}"/><circle cx="94" cy="70" r="2.3" fill="#fff"/><circle cx="116" cy="70" r="2.3" fill="#fff"/>
+  <path d="M84 60 Q92 54 100 60 M106 60 Q114 54 122 60" fill="none" ${s3}/><path d="M94 88 Q104 94 116 88" fill="none" ${s3}/>
+  <path d="M60 46 Q100 20 140 46 L132 54 Q100 40 68 54 Z" fill="#3a8ee6" ${S}/>
+  <path d="M80 190 l-6 8 M120 190 l6 8" stroke="#ffc93c" stroke-width="6" stroke-linecap="round"/>`;
+}
+function turtle() {
+  return `<ellipse cx="100" cy="150" rx="80" ry="22" fill="#7fbf6a" ${S}/>
+  <path d="M30 150 Q36 80 100 76 Q164 80 170 150 Z" fill="#5f9b4a" ${S}/>
+  ${[[70, 112], [100, 100], [130, 112], [86, 136], [116, 136]].map(([x, y]) => `<path d="M${x - 14} ${y} L${x - 7} ${y - 12} L${x + 7} ${y - 12} L${x + 14} ${y} L${x + 7} ${y + 12} L${x - 7} ${y + 12} Z" fill="#8cc46f" ${s3}/>`).join('')}
+  <path d="M164 136 Q196 120 190 96 Q182 84 166 92" fill="#9bd47e" ${S}/>
+  <circle cx="180" cy="100" r="3.5" fill="${INK}"/><path d="M176 112 Q182 116 188 112" fill="none" stroke="${INK}" stroke-width="2.5"/>
+  <path d="M172 92 Q178 86 186 90" fill="none" stroke="#e8e2d6" stroke-width="4" stroke-linecap="round"/>
+  ${[[60, 80, '#ff8aa0'], [96, 70, '#9be7a5'], [132, 78, '#ff8aa0']].map(([x, y, c]) => `<path d="M${x} ${y} L${x} ${y - 14}" ${s3}/><rect x="${x - 7}" y="${y - 30}" width="14" height="18" rx="5" fill="${c}" ${s3}/>`).join('')}`;
+}
+const stall = (x, y) => `<g transform="translate(${x} ${y})"><rect x="0" y="40" width="150" height="70" fill="#c98a4a" ${s3}/>
+  <path d="M-10 40 L160 40 L150 0 L0 0 Z" fill="#fff" ${s3}/>${[0, 1, 2, 3, 4].map((i) => `<path d="M${i * 32} 0 L${i * 32 + 16} 0 L${i * 34 + 18} 40 L${i * 34} 40 Z" fill="#e8505b"/>`).join('')}
+  <path d="M-10 40 L160 40" ${s3}/></g>`;
+const shopScenes = {
+  'a1-shop': `${nightSky('n6')}<rect x="0" y="230" width="400" height="70" fill="#8a7a68"/>
+    <rect x="40" y="80" width="230" height="150" fill="#f3d9b1" ${s3}/><path d="M30 80 L280 80 L268 50 L42 50 Z" fill="#3a8ee6" ${s3}/>
+    <text x="155" y="72" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="16" fill="#fff">OPEN LATE</text>
+    <rect x="60" y="110" width="190" height="80" fill="#fff6c2" ${s3}/>
+    <text x="90" y="160" font-size="34">🗡️</text><text x="140" y="160" font-size="34">🛡️</text><text x="190" y="160" font-size="34">🦺</text>
+    ${lantern(300, 120, 0.9)}${place(hedgehog(), 250, 140, 0.55)}${place(T, 20, 170, 0.5)}`,
+  'a1-cart': `<rect width="400" height="300" fill="#24364a"/>${tree(50, 120, 1.1, '#2f6b4a')}${tree(360, 110, 1.2, '#357a52')}
+    <path d="M0 240 Q200 215 400 240 L400 300 L0 300 Z" fill="#2c4f3a"/>
+    <g transform="translate(150 170)"><rect x="0" y="0" width="120" height="50" fill="#c98a4a" ${s3}/><circle cx="25" cy="58" r="16" fill="#8a5a2b" ${s3}/><circle cx="95" cy="58" r="16" fill="#8a5a2b" ${s3}/>
+      ${[12, 36, 60, 84].map((x, i) => `<rect x="${x}" y="-22" width="18" height="24" rx="5" fill="${['#ff8aa0', '#9be7a5', '#ff8aa0', '#9be7a5'][i]}" ${s3}/><circle cx="${x + 9}" cy="-10" r="16" fill="#fff6b0" opacity=".35"/>`).join('')}</g>
+    ${place(hedgehog(), 60, 150, 0.55)}${[[30, 260], [340, 262], [260, 250]].map(([x, y]) => glowDot(x, y - 6, 14) + mushroom(x, y, 1)).join('')}`,
+  'a2-market': `${daySky('#9fd6ff', '#e6f7ff', 'd5')}<rect x="0" y="150" width="400" height="60" fill="#5fb3a8"/>${islands(170, 6, '#4f9b6a')}
+    <rect x="0" y="200" width="400" height="100" fill="#c9a46b"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M${i * 50} 200 L${i * 50} 300" stroke="#a8844f" stroke-width="3"/>`).join('')}
+    ${stall(130, 110)}<text x="150" y="208" font-size="30">🗡️</text><text x="190" y="208" font-size="30">🛡️</text><text x="230" y="208" font-size="30">🦺</text>
+    ${place(gull(), 175, 70, 0.42)}${place(pip(), 20, 170, 0.5)}`,
+  'a2-turtle': `${caveBg('c7')}<rect x="0" y="200" width="400" height="100" fill="#2c6f8f"/><path d="M0 220 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="#7fd0f0" stroke-width="4"/>
+    ${place(turtle(), 110, 90, 0.95)}<path d="M40 200 L70 140 L100 200 Z" fill="#4a5470" ${s3}/>`,
+};
+write('hedgehog.svg', svg('0 0 200 200', `<circle cx="100" cy="100" r="100" fill="#fff1c7"/>${hedgehog()}`));
+write('gull.svg', svg('0 0 200 200', `<circle cx="100" cy="100" r="100" fill="#dcefff"/>${gull()}`));
+write('turtle.svg', svg('0 0 200 200', `<circle cx="100" cy="100" r="100" fill="#d9f4f2"/>${turtle()}`));
+for (const [k, v] of Object.entries(shopScenes)) write(`${k}.svg`, svg('0 0 400 300', v));
 console.log('art written');

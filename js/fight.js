@@ -12,7 +12,7 @@
 //   victory     – fight won; the scene shows victory text
 
 import { rollPool, highest, pick, d6 } from './dice.js';
-import { CLASSES, HEALTH_LABELS, TUTU_LABELS, hasBonus } from './classes.js';
+import { CLASSES, HEALTH_LABELS, TUTU_LABELS, hasBonus, gearBonus, gearList } from './classes.js';
 
 export const TUTU_STATS = { melee: 2, ranged: 0, magic: 0, armor: 1 };
 
@@ -255,12 +255,21 @@ function setupHeroAttack(run, atk) {
   const target = mon(f, atk.uid);
   const mods = [];
   let pool = atk.fixedPool != null ? atk.fixedPool : CLASSES[h.cls].stats[atk.stat];
+  if (atk.fixedPool == null) { // gear does not apply to Two-Monster Swipe's 1-die swings
+    const g = gearBonus(h, 'attack');
+    if (g) {
+      pool += g;
+      const names = gearList(h).filter((x) => x.attack).map((x) => `${x.icon} ${x.name}`).join(', ');
+      mods.push(`${g > 0 ? '+' : ''}${g} ${names}`);
+    }
+  }
   if (atk.bonus) { pool += atk.bonus; mods.push(`+${atk.bonus} spell`); }
   if (atk.first && h.aim) { pool += h.aim; mods.push(`+${h.aim} aimed`); h.aim = 0; }
   if (atk.first && h.pinch) {
     if (pool > 1) { pool -= 1; mods.push('-1 pinched finger'); }
     h.pinch = false;
   }
+  pool = Math.max(1, pool);
   if (target.smokeActive) {
     if (pool > 1) { pool -= 1; mods.push('-1 smoke'); }
     target.smokeActive = false;

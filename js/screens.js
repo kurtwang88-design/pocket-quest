@@ -124,6 +124,7 @@ on('heroDone', async () => {
     flags: {},
     stickers: [],
     gmBonus: 0,
+    coins: (a.startCoinsPerHero || 0) * d.heroes.length,
     tutuLinesUsed: [],
     fight: null,
   };

@@ -45,10 +45,13 @@ const state = (page) => page.evaluate(() => {
   return { screen: S.screen, id: r.sceneId, type: sc.type, sub: r.sub, fight: r.fight && { phase: r.fight.phase, tone: r.fight.note && r.fight.note.tone }, sc };
 });
 
-async function click(page, sel) {
-  const el = page.locator(sel).first();
+// Scrolls the element to the middle of the screen (clear of the sticky footer), then taps it.
+export async function tap(page, sel) {
+  const el = typeof sel === 'string' ? page.locator(sel).first() : sel;
+  await el.evaluate((n) => n.scrollIntoView({ block: 'center' }));
   await el.click({ force: true });
 }
+const click = tap;
 
 // Plays until the adventure ends (or `until` returns true). Records what happened.
 // plan: { choices: {sceneId: optionIndex}, bonus: bool, wrongFirst: bool, stopAt: sceneId }
@@ -117,6 +120,29 @@ export async function autoplay(page, plan = {}) {
           const after = await state(page);
           if (after.fight && after.fight.tone === 'rescue' && after.fight.phase === 'note') { log.rescues++; if (plan.onRescue) await plan.onRescue(page); }
         } else if (ph === 'victory') await click(page, '[data-act=fightWin]');
+        break;
+      }
+      case 'shop': {
+        if (sub.potionPick) { await click(page, '[data-act=shopPotionTo]'); break; }
+        log.shopped = log.shopped || {};
+        if (!log.shopped[s.id]) {
+          log.shopped[s.id] = true;
+          const gear = s.sc.stock.includes('dagger');
+          const n = await page.evaluate(() => window.__pq.S.run.party.length);
+          const buys = gear ? (plan.gear || ['dagger', 'vest']) : (plan.potions === 0 ? [] : ['potion']);
+          for (let i = 0; i < (gear ? n : 1); i++) {
+            if (gear && n > 1) await click(page, `[data-act=shopHero][data-i="${i}"]`);
+            for (const id of buys) {
+              const b = page.locator(`[data-act=shopBuy][data-id="${id}"]`);
+              if (await b.count()) {
+                await tap(page, b.first());
+                if (await page.locator('[data-act=shopPotionTo]').count()) await click(page, '[data-act=shopPotionTo]');
+              }
+            }
+          }
+          break;
+        }
+        await click(page, '[data-act=next]');
         break;
       }
       case 'ending':

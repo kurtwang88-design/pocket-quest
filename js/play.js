@@ -1,7 +1,7 @@
 // The play screen: party bar, scene engine (PRD §7.5), fight view, kid-mode puzzles.
 import { S, ui, ctx, on, commit, rerender, save, awardSticker } from './core.js';
 import { esc, md, die, diceRow, boxes, monsterBoxes, poolIcons, toast, sparkle, shake } from './ui.js';
-import { CLASSES, ITEMS, STATS, HEALTH_LABELS, TUTU_LABELS, heroArt, hasBonus } from './classes.js';
+import { CLASSES, ITEMS, STATS, HEALTH_LABELS, TUTU_LABELS, GEAR, heroArt, hasBonus, gearList, heroArmor } from './classes.js';
 import { rollPool, highest } from './dice.js';
 import * as F from './fight.js';
 import { sfx, speak, canSpeak } from './fx.js';
@@ -40,6 +40,11 @@ function applyEffects(effects = [], heroIdx = 0) {
   const lines = [];
   for (const e of effects) {
     if (e.flag) r.flags[e.flag] = true;
+    if (e.coins) {
+      r.coins = (r.coins || 0) + e.coins;
+      lines.push(`You found ${e.coins} coin${e.coins === 1 ? '' : 's'}! 🪙`);
+      toast(`+${e.coins} 🪙`);
+    }
     if (e.sticker) awardSticker(e.sticker);
     if (e.potion === 'roller') {
       const h = r.party[heroIdx];
@@ -82,7 +87,7 @@ function partyBar() {
       <span class="chip-body">
         <b class="chip-name">${esc(h.name)}</b>
         ${boxes(h.dmg, HEALTH_LABELS)}
-        <span class="chip-items">${h.potions ? `🧪${h.potions}` : ''}${h.item ? ITEMS[h.item].icon : ''}${h.pinch ? '🤏' : ''}${h.aim ? '🎯' : ''}</span>
+        <span class="chip-items">${h.potions ? `🧪${h.potions}` : ''}${h.item ? ITEMS[h.item].icon : ''}${gearList(h).map((g) => g.icon).join('')}${h.pinch ? '🤏' : ''}${h.aim ? '🎯' : ''}</span>
       </span>
     </button>`).join('');
   const tutu = (a.allies || []).includes('tutu') && r.sceneId !== a.start ? `
@@ -100,6 +105,7 @@ function topbar(title) {
   return `<header class="topbar">
     <button class="icon-btn" data-act="home" aria-label="Home">🏠</button>
     <div class="topbar-title">${esc(title || '')}</div>
+    <span class="purse" aria-label="${run().coins || 0} coins" data-testid="purse"><i class="coin"></i> ${run().coins || 0}</span>
     <button class="icon-btn" data-act="openDice" aria-label="Dice roller">🎲</button>
     <button class="icon-btn gm-btn" data-act="openGM" aria-label="GM Magic">✨</button>
   </header>`;
@@ -242,6 +248,7 @@ const VIEWS = {
   puzzle(sc) { return puzzleView(sc); },
   magicWord(sc) { return magicView(sc); },
   fight(sc) { return fightView(sc); },
+  shop(sc) { return shopView(sc); },
 
   chapterEnd(sc) {
     const st = adv().stickers[sc.sticker];
@@ -658,9 +665,11 @@ function fightView(sc) {
     case 'monsterRoll': {
       const h = r.party[p.hero];
       const m = f.monsters.find((x) => x.uid === p.uid);
-      const armor = CLASSES[h.cls].stats.armor;
+      const armor = heroArmor(h);
+      const ag = gearList(h).filter((g) => g.armor);
       body = `${mons}<h2 class="turn-banner danger">${esc(m.name)} attacks ${esc(h.name)}!</h2>
         <p class="vs"><b>${esc(h.name)}, roll your Armor!</b> 🛡️</p>
+        ${ag.length ? `<p class="mods">${ag.map((g) => `${g.armor > 0 ? '+' : ''}${g.armor} ${g.icon} ${esc(g.name)}`).join(' · ')}</p>` : ''}
         ${rollWidget(armor, 'fight-monster', `${esc(m.name)} uses ${esc(p.name)}`)}${gmBlock(sc)}`;
       break;
     }
@@ -720,6 +729,92 @@ on('fightWin', () => {
   goto(v.next || sc.next);
 });
 
+// ---------- shops ----------
+// type 'shop': stock lists GEAR ids. Gear goes on the hero being shopped for;
+// potions go to a hero picked after buying. Gear can be given back for a full refund.
+
+const COIN = '<i class="coin"></i>';
+
+function coinRow(n) {
+  return `<span class="coins">${n ? COIN.repeat(Math.min(n, 12)) : '<em>empty</em>'}${n > 12 ? ` +${n - 12}` : ''}</span>`;
+}
+
+function shopView(sc) {
+  const r = run();
+  const sub = r.sub;
+  const coins = r.coins || 0;
+  const hi = sub.hero || 0;
+  const hasGear = sc.stock.some((id) => GEAR[id].slot !== 'potion');
+  const h = r.party[hi];
+  const tabs = hasGear && r.party.length > 1 ? `<div class="seg shop-tabs">${r.party.map((x, i) =>
+    `<button class="${i === hi ? 'sel' : ''}" data-act="shopHero" data-i="${i}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  if (sub.potionPick) {
+    return shell(sc, `<section class="kid-zone"><h2 class="kid-prompt">Who gets the potion? 🧪</h2><div class="kid-opts n${r.party.length}">${r.party.map((x, i) =>
+      `<button class="kid-opt" data-act="shopPotionTo" data-i="${i}"><img src="${heroArt(x)}" alt="" width="56"><span>${esc(x.name)}</span></button>`).join('')}</div></section>`);
+  }
+  const cards = sc.stock.map((id) => {
+    const g = GEAR[id];
+    const owned = g.slot !== 'potion' && h[g.slot] === id;
+    const current = g.slot !== 'potion' && h[g.slot] ? GEAR[h[g.slot]] : null;
+    const cost = g.price - (current && !owned ? current.price : 0); // swapping refunds the old item
+    const short = cost - coins;
+    let btn;
+    if (owned) btn = `<button class="btn" data-act="shopReturn" data-id="${id}">✓ Wearing · give back</button>`;
+    else if (short > 0) btn = `<button class="btn" disabled>Need ${short} more ${COIN}</button>`;
+    else btn = `<button class="btn primary" data-act="shopBuy" data-id="${id}">${current ? `Swap · ${g.price} ${COIN}` : `Buy · ${g.price} ${COIN}`}</button>`;
+    return `<div class="shop-item ${owned ? 'owned' : ''}"><span class="shop-icon">${g.icon}</span>
+      <div class="shop-info"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="price">${COIN.repeat(g.price)}</span></div>${btn}</div>`;
+  }).join('');
+  const who = hasGear ? `<h2 class="shop-for"><img src="${heroArt(h)}" alt="">Shopping for ${esc(h.name)} <small>(${CLASSES[h.cls].name})</small></h2>` : '';
+  const sk = (adv().speakers || {})[sc.speaker];
+  return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}
+    <div class="purse-box" data-testid="purse-box"><b>Purse:</b> ${coinRow(coins)} <span class="purse-n">${coins} coin${coins === 1 ? '' : 's'}</span></div>
+    ${tabs}${who}<div class="shop">${cards}</div>${gmBlock(sc)}`,
+    `<button class="btn big primary" data-act="next">${esc(sc.doneLabel || 'Done shopping ▶')}</button>`);
+}
+
+on('shopHero', (d) => { run().sub.hero = Number(d.i); commit(); });
+
+on('shopBuy', (d) => {
+  const r = run();
+  const g = GEAR[d.id];
+  if (g.slot === 'potion') {
+    if ((r.coins || 0) < g.price) return;
+    r.coins -= g.price;
+    if (r.party.length === 1) { r.party[0].potions += 1; toast(`${r.party[0].name} gets a potion! 🧪`); }
+    else r.sub.potionPick = true;
+    sfx.tap();
+    commit();
+    return;
+  }
+  const h = r.party[r.sub.hero || 0];
+  const refund = h[g.slot] ? GEAR[h[g.slot]].price : 0;
+  if ((r.coins || 0) + refund < g.price) return;
+  r.coins = (r.coins || 0) + refund - g.price;
+  h[g.slot] = d.id;
+  sfx.sparkle();
+  toast(`${h.name} gets the ${g.name}! ${g.icon}`);
+  commit();
+});
+
+on('shopReturn', (d) => {
+  const r = run();
+  const h = r.party[r.sub.hero || 0];
+  const g = GEAR[d.id];
+  if (h[g.slot] !== d.id) return;
+  h[g.slot] = null;
+  r.coins = (r.coins || 0) + g.price;
+  commit();
+});
+
+on('shopPotionTo', (d) => {
+  const h = run().party[Number(d.i)];
+  h.potions += 1;
+  run().sub.potionPick = false;
+  toast(`${h.name} gets a potion! 🧪`);
+  commit();
+});
+
 // ---------- cards ----------
 
 export function heroCardModal(i) {
@@ -733,6 +828,8 @@ export function heroCardModal(i) {
     <p><b>Attack:</b> ${c.attacks.map((a) => `${a.icon} ${a.name} (${STATS[a.stat].name})`).join(' or ')}</p>
     <p><b>Special:</b> ${c.special.icon} ${c.special.name}: ${c.special.desc}</p>
     ${c.bonuses.map((b) => `<p><b>${b.name}:</b> ${b.desc}</p>`).join('')}
+    ${gearList(h).length ? `<p><b>Gear:</b> ${gearList(h).map((g) => `${g.icon} ${g.name} (${g.desc})`).join(' · ')}</p>
+    <p><b>Armor dice now:</b> ${heroArmor(h)}</p>` : ''}
     <p><b>Bag:</b> 🧪 ${h.potions} potion${h.potions === 1 ? '' : 's'}${h.item ? ` · ${ITEMS[h.item].icon} ${ITEMS[h.item].name}: ${ITEMS[h.item].desc}` : ''}</p>
     <button class="btn big primary" data-act="closeModal">Close</button></div>`;
 }

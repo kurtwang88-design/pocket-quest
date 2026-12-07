@@ -1,7 +1,7 @@
 // Pocket Quest service worker: pre-cache every file, cache-first (PRD §11).
 // Bump CACHE_VERSION on every release. The ASSETS list is rewritten by
 // `npm run precache` (tools/update-precache.mjs); do not edit it by hand.
-const CACHE_VERSION = 'pq-v1';
+const CACHE_VERSION = 'pq-v2';
 
 // ASSETS-START
 const ASSETS = [
@@ -24,10 +24,12 @@ const ASSETS = [
   "./data/adventures/tutu-moon-lantern.json",
   "./art/a1-bin.svg",
   "./art/a1-camp.svg",
+  "./art/a1-cart.svg",
   "./art/a1-ending.svg",
   "./art/a1-garden.svg",
   "./art/a1-king.svg",
   "./art/a1-river.svg",
+  "./art/a1-shop.svg",
   "./art/a1-tower.svg",
   "./art/a1-woods.svg",
   "./art/a2-basket.svg",
@@ -35,7 +37,9 @@ const ASSETS = [
   "./art/a2-cave.svg",
   "./art/a2-door.svg",
   "./art/a2-dragon.svg",
+  "./art/a2-market.svg",
   "./art/a2-ship.svg",
+  "./art/a2-turtle.svg",
   "./art/a2-village.svg",
   "./art/a2-wall.svg",
   "./art/door-face.svg",
@@ -43,6 +47,8 @@ const ASSETS = [
   "./art/foot-cat.svg",
   "./art/foot-dog.svg",
   "./art/foot-goblin.svg",
+  "./art/gull.svg",
+  "./art/hedgehog.svg",
   "./art/hero-archer-1.svg",
   "./art/hero-archer-2.svg",
   "./art/hero-healer-1.svg",
@@ -62,6 +68,7 @@ const ASSETS = [
   "./art/shell-round.svg",
   "./art/shell-triangle.svg",
   "./art/starfish.svg",
+  "./art/turtle.svg",
   "./art/tutu-glow.svg",
   "./art/tutu.svg",
   "./art/word-open.svg",

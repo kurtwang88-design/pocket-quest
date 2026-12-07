@@ -26,6 +26,7 @@ Each adventure is one JSON file in `data/adventures/`, listed in `data/adventure
 | `rescue` | `{ "title", "text" }` for the never-lose rescue beat |
 | `tutuLines`, `tutuHit`, `tutuMiss` | Tutu's fight lines (only needed if Tutu is an ally) |
 | `stickers` | `{ "id": { "name", "emoji", "color" } }` |
+| `startCoinsPerHero` | Coins in the shared purse at the start (e.g. `5` per hero). The purse resets every adventure |
 | `monsters` | Monster definitions keyed by id (below) |
 | `scenes` | Scenes keyed by id (below) |
 
@@ -56,6 +57,7 @@ Every scene has `type`, `title`, and usually `art`, `readAloud`, `gmNote`, `gmRe
 | `puzzle` | `puzzle` (below), `solveText`, `sticker`, `effects`, `bonus` (id of an optional bonus puzzle scene), `skippable: true` on the bonus scene itself |
 | `magicWord` | `word` (capitals), `picture`, `successText`, `sticker` |
 | `fight` | `roster: { "1": ["crab"], "2": ["crab","crab"] }` (by party size), `allies: ["tutu"]`, `giveUp: { "type", "atHp", "text" }` (boss gives up at that health and the rest run away), `victory: { "text", "says", "effects", "next" }` |
+| `shop` | `speaker`, `says`, `stock`: shop item ids from `GEAR` in `js/classes.js` (`dagger`, `club`, `vest`, `shield`, `potion`), `doneLabel`, `next`. Gear goes on the hero picked in the tabs; potions ask which hero gets them |
 | `chapterEnd` | `text`, `sticker`, `next`. The player may stop here and continue later |
 | `ending` | `closing`, `says`, `sticker`. Ends the adventure |
 
@@ -72,4 +74,4 @@ Shapes: `circle`, `square`, `triangle`, `star`, `diamond`. Colours: `red`, `blue
 
 ### Effects
 
-`[{ "flag": "green" }]` sets a flag (fills a tracker slot) · `[{ "potion": "roller" }]` gives the hero who rolled a potion · `[{ "potion": "choose" }]` lets the GM pick which hero gets it · `[{ "loseItem": "snack", "text": "…" }]` removes that hero's item if they have it · `[{ "sticker": "id" }]` awards a sticker.
+`[{ "flag": "green" }]` sets a flag (fills a tracker slot) · `[{ "potion": "roller" }]` gives the hero who rolled a potion · `[{ "potion": "choose" }]` lets the GM pick which hero gets it · `[{ "loseItem": "snack", "text": "…" }]` removes that hero's item if they have it · `[{ "sticker": "id" }]` awards a sticker · `[{ "coins": 2 }]` adds coins to the purse (keep these rare: 2–3 finds per adventure).
