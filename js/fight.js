@@ -28,6 +28,12 @@ function note(f, n) {
   f.phase = 'note';
 }
 
+// Gear adds to (or takes from) the biggest number rolled; it never changes how many dice are rolled.
+export function gearMod(h, key) {
+  const items = gearList(h).filter((g) => g[key]);
+  return { n: gearBonus(h, key), label: items.map((g) => g.icon).join('') };
+}
+
 export function startFight(run, adv, scene) {
   const size = String(run.party.length);
   const roster = scene.roster[size] || scene.roster['1'];
@@ -255,14 +261,6 @@ function setupHeroAttack(run, atk) {
   const target = mon(f, atk.uid);
   const mods = [];
   let pool = atk.fixedPool != null ? atk.fixedPool : CLASSES[h.cls].stats[atk.stat];
-  if (atk.fixedPool == null) { // gear does not apply to Two-Monster Swipe's 1-die swings
-    const g = gearBonus(h, 'attack');
-    if (g) {
-      pool += g;
-      const names = gearList(h).filter((x) => x.attack).map((x) => `${x.icon} ${x.name}`).join(', ');
-      mods.push(`${g > 0 ? '+' : ''}${g} ${names}`);
-    }
-  }
   if (atk.bonus) { pool += atk.bonus; mods.push(`+${atk.bonus} spell`); }
   if (atk.first && h.aim) { pool += h.aim; mods.push(`+${h.aim} aimed`); h.aim = 0; }
   if (atk.first && h.pinch) {
@@ -275,7 +273,7 @@ function setupHeroAttack(run, atk) {
     target.smokeActive = false;
   }
   f.phase = 'heroRoll';
-  f.pending = { hero: atk.hero, uid: target.uid, pool, mods, name: atk.name, stat: atk.stat, mode: atk.mode };
+  f.pending = { hero: atk.hero, uid: target.uid, pool, mods, name: atk.name, stat: atk.stat, mode: atk.mode, gear: gearMod(h, 'attack') };
 }
 
 // heroDice: dice the hero rolled, already including any GM Magic bonus die.
@@ -286,7 +284,8 @@ export function resolveHeroRoll(run, adv, heroDice) {
   const m = mon(f, p.uid);
   const def = adv.monsters[m.type];
   const monDice = rollPool(def.stats.armor, 'monster');
-  const hit = highest(heroDice) >= highest(monDice);
+  const g = p.gear || { n: 0, label: '' };
+  const hit = highest(heroDice) + g.n >= highest(monDice);
   const lines = [];
   if (hit) {
     if (p.mode === 'freeze') {
@@ -301,7 +300,7 @@ export function resolveHeroRoll(run, adv, heroDice) {
   }
   note(f, {
     title: hit ? 'HIT!' : 'Miss!', tone: hit ? 'hit' : 'miss', lines,
-    dice: { a: heroDice, aLabel: `${h.name} · ${p.name}`, b: monDice, bLabel: `${m.name} · Armor`, hit },
+    dice: { a: heroDice, aLabel: `${h.name} · ${p.name}`, aMod: g.n, aModLabel: g.label, b: monDice, bLabel: `${m.name} · Armor`, hit },
   });
 }
 
@@ -398,13 +397,14 @@ export function resolveMonsterRoll(run, adv, heroDice) {
   const p = f.pending;
   const m = mon(f, p.uid);
   const monDice = rollPool(p.pool, 'monster');
-  const hit = highest(monDice) >= highest(heroDice);
   const target = run.party[p.hero];
+  const g = gearMod(target, 'armor');
+  const hit = highest(monDice) >= highest(heroDice) + g.n;
   if (hit && !f.used.shield) {
     const k = run.party.findIndex((h, i) => i !== p.hero && hasBonus(h, 'shieldBuddy') && !isKO(h));
     if (k >= 0) {
       f.phase = 'shieldAsk';
-      f.pending = { ...p, knight: k, monDice, heroDice };
+      f.pending = { ...p, knight: k, monDice, heroDice, gear: g };
       return;
     }
   }
@@ -414,7 +414,7 @@ export function resolveMonsterRoll(run, adv, heroDice) {
   m.lastTarget = p.hero;
   note(f, {
     title: hit ? 'Ouch!' : 'Blocked!', tone: hit ? 'ouch' : 'good', lines,
-    dice: { a: monDice, aLabel: `${m.name} · ${p.name}`, b: heroDice, bLabel: `${target.name} · Armor`, hit },
+    dice: { a: monDice, aLabel: `${m.name} · ${p.name}`, b: heroDice, bLabel: `${target.name} · Armor`, bMod: g.n, bModLabel: g.label, hit },
   });
 }
 
@@ -433,7 +433,7 @@ export function shieldDecision(run, adv, yes) {
   m.lastTarget = p.hero;
   note(f, {
     title: yes ? '🛡️ Shield Buddy!' : 'Ouch!', tone: yes ? 'good' : 'ouch', lines,
-    dice: { a: p.monDice, aLabel: `${m.name} · ${p.name}`, b: p.heroDice, bLabel: `${run.party[p.hero].name} · Armor`, hit: true },
+    dice: { a: p.monDice, aLabel: `${m.name} · ${p.name}`, b: p.heroDice, bLabel: `${run.party[p.hero].name} · Armor`, bMod: (p.gear || {}).n, bModLabel: (p.gear || {}).label, hit: true },
   });
 }
 

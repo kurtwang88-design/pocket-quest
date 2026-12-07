@@ -124,7 +124,7 @@ test('GM Magic works in a fight and in a test', async ({ page }) => {
   await page.click('[data-act=gmDie]', { force: true });
   await page.click('[data-act=fightAction][data-id^="atk:"]', { force: true });
   await page.locator('[data-act=target]').first().click({ force: true });
-  await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '4'); // Archer 2 + Dagger 1 + GM 1
+  await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '3'); // Archer 2 + GM 1 (a dagger adds to the result, not dice)
   await autoplay(page, { stopAt: 'd2-2' });
   await page.click('[data-act=testStart]', { force: true });
   await page.click('[data-act=openGM]', { force: true });

@@ -86,13 +86,13 @@ export function hasBonus(hero, id) {
   return CLASSES[hero.cls].bonuses.some((b) => b.id === id);
 }
 
-// Shop items (bought with the party purse). Attack and armor are extra dice;
-// a pool never drops below 1 die. Each hero carries one weapon and one armor.
+// Shop items (bought with the party purse). `attack` / `armor` are added to the
+// biggest number rolled (never extra dice). Each hero carries one weapon and one armor.
 export const GEAR = {
-  dagger: { slot: 'weapon', name: 'Dagger', icon: '🗡️', attack: 1, armor: 0, price: 2, desc: '+1 attack die' },
-  club: { slot: 'weapon', name: 'Big Club', icon: '🪵', attack: 2, armor: -1, price: 3, desc: '+2 attack dice, −1 armor die' },
-  vest: { slot: 'armor', name: 'Padded Vest', icon: '🦺', attack: 0, armor: 1, price: 2, desc: '+1 armor die' },
-  shield: { slot: 'armor', name: 'Big Shield', icon: '🛡️', attack: -1, armor: 2, price: 3, desc: '+2 armor dice, −1 attack die' },
+  dagger: { slot: 'weapon', name: 'Dagger', icon: '🗡️', attack: 1, armor: 0, price: 2, desc: '+1 to your attack number' },
+  club: { slot: 'weapon', name: 'Big Club', icon: '🪵', attack: 2, armor: -1, price: 3, desc: '+2 to your attack number, −1 when you defend' },
+  vest: { slot: 'armor', name: 'Padded Vest', icon: '🦺', attack: 0, armor: 1, price: 2, desc: '+1 when you defend' },
+  shield: { slot: 'armor', name: 'Big Shield', icon: '🛡️', attack: -1, armor: 2, price: 3, desc: '+2 when you defend, −1 to your attack number' },
   potion: { slot: 'potion', name: 'Healing Potion', icon: '🧪', price: 3, desc: 'Heals a hero fully. Can wake a knocked-out friend.' },
 };
 
@@ -104,6 +104,6 @@ export function gearBonus(h, key) {
   return gearList(h).reduce((n, g) => n + (g[key] || 0), 0);
 }
 
-export function heroArmor(h) {
-  return Math.max(1, CLASSES[h.cls].stats.armor + gearBonus(h, 'armor'));
+export function heroArmor(h) { // armor dice to roll (gear never changes this)
+  return CLASSES[h.cls].stats.armor;
 }

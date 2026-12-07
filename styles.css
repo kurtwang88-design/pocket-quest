@@ -441,3 +441,4 @@ details.gm p { margin: 6px 0; }
   background: radial-gradient(circle at 35% 30%, #fff6c2 0 18%, #ffd23f 45%, #e0a100 100%); box-shadow: inset 0 0 0 2px #c98a00; }
 .coins .coin { width: 22px; height: 22px; }
 .coins em { font-size: 15px; color: var(--muted); }
+.tray-total { font-size: 22px; font-weight: 900; color: var(--violet); }

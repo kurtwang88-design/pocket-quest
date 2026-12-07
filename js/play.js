@@ -659,6 +659,7 @@ function fightView(sc) {
       body = `${mons}<h2 class="turn-banner">${esc(h.name)}: ${esc(p.name)}!</h2>
         <p class="vs">vs <b>${esc(m.name)}</b> · Armor ${'🛡️'.repeat(def.stats.armor)}</p>
         ${p.mods.length ? `<p class="mods">${p.mods.map(esc).join(' · ')}</p>` : ''}
+        ${p.gear && p.gear.n ? `<p class="mods">${gearList(h).filter((g) => g.attack).map((g) => `${g.icon} ${esc(g.name)}`).join(' + ')}: ${p.gear.n > 0 ? '+' : ''}${p.gear.n} to your biggest number</p>` : ''}
         ${rollWidget(p.pool, 'fight-hero', `${esc(h.name)}, roll!`)}${gmBlock(sc)}`;
       break;
     }
@@ -667,16 +668,17 @@ function fightView(sc) {
       const m = f.monsters.find((x) => x.uid === p.uid);
       const armor = heroArmor(h);
       const ag = gearList(h).filter((g) => g.armor);
+      const agN = ag.reduce((n, g) => n + g.armor, 0);
       body = `${mons}<h2 class="turn-banner danger">${esc(m.name)} attacks ${esc(h.name)}!</h2>
         <p class="vs"><b>${esc(h.name)}, roll your Armor!</b> 🛡️</p>
-        ${ag.length ? `<p class="mods">${ag.map((g) => `${g.armor > 0 ? '+' : ''}${g.armor} ${g.icon} ${esc(g.name)}`).join(' · ')}</p>` : ''}
+        ${ag.length ? `<p class="mods">${ag.map((g) => `${g.icon} ${esc(g.name)}`).join(' + ')}: ${agN > 0 ? '+' : ''}${agN} to your biggest number</p>` : ''}
         ${rollWidget(armor, 'fight-monster', `${esc(m.name)} uses ${esc(p.name)}`)}${gmBlock(sc)}`;
       break;
     }
     case 'shieldAsk': {
       const k = r.party[p.knight];
       const h = r.party[p.hero];
-      body = `${mons}${diceTray({ a: p.monDice, aLabel: 'Monster', b: p.heroDice, bLabel: h.name, hit: true })}
+      body = `${mons}${diceTray({ a: p.monDice, aLabel: 'Monster', b: p.heroDice, bLabel: h.name, bMod: (p.gear || {}).n, bModLabel: (p.gear || {}).label, hit: true })}
         <h2 class="turn-banner">🛡️ ${esc(k.name)}, jump in front of ${esc(h.name)} with your shield?</h2>`;
       footer = `<button class="btn big" data-act="shield" data-yes="0">No</button><button class="btn big primary" data-act="shield" data-yes="1">Yes! 🛡️</button>`;
       break;
@@ -701,11 +703,17 @@ function fightView(sc) {
   return shell(sc, body, footer);
 }
 
+function score(dice, mod, label) {
+  const hi = highest(dice);
+  if (!mod) return `<div class="tray-hi">Biggest: <b>${hi}</b></div>`;
+  return `<div class="tray-hi">Biggest: ${hi} ${mod > 0 ? '+' : '−'} ${Math.abs(mod)} ${label || ''}</div><div class="tray-total">= <b>${hi + mod}</b></div>`;
+}
+
 function diceTray(d) {
   return `<div class="tray">
-    <div class="tray-side"><div class="tray-label">${esc(d.aLabel)}</div>${diceRow(d.a)}<div class="tray-hi">Biggest: <b>${highest(d.a)}</b></div></div>
+    <div class="tray-side"><div class="tray-label">${esc(d.aLabel)}</div>${diceRow(d.a)}${score(d.a, d.aMod, d.aModLabel)}</div>
     <div class="tray-vs">vs</div>
-    <div class="tray-side"><div class="tray-label">${esc(d.bLabel)}</div>${d.b.length ? diceRow(d.b) : '<div class="small">no dice</div>'}<div class="tray-hi">Biggest: <b>${highest(d.b)}</b></div></div>
+    <div class="tray-side"><div class="tray-label">${esc(d.bLabel)}</div>${d.b.length ? diceRow(d.b) : '<div class="small">no dice</div>'}${score(d.b, d.bMod, d.bModLabel)}</div>
   </div>`;
 }
 
@@ -829,7 +837,7 @@ export function heroCardModal(i) {
     <p><b>Special:</b> ${c.special.icon} ${c.special.name}: ${c.special.desc}</p>
     ${c.bonuses.map((b) => `<p><b>${b.name}:</b> ${b.desc}</p>`).join('')}
     ${gearList(h).length ? `<p><b>Gear:</b> ${gearList(h).map((g) => `${g.icon} ${g.name} (${g.desc})`).join(' · ')}</p>
-    <p><b>Armor dice now:</b> ${heroArmor(h)}</p>` : ''}
+` : ''}
     <p><b>Bag:</b> 🧪 ${h.potions} potion${h.potions === 1 ? '' : 's'}${h.item ? ` · ${ITEMS[h.item].icon} ${ITEMS[h.item].name}: ${ITEMS[h.item].desc}` : ''}</p>
     <button class="btn big primary" data-act="closeModal">Close</button></div>`;
 }

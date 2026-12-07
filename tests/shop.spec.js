@@ -36,46 +36,47 @@ test('starting shop: budget, buy, cannot overspend, give back, swap', async ({ p
   expect((await run(page)).coins).toBe(0);
 });
 
-test('gear changes the dice: weapon adds attack dice, armor adds armor dice', async ({ page }) => {
-  await setup(page, { hero: 6, monster: 1 });
+test('gear adds to the biggest number rolled, never extra dice', async ({ page }) => {
+  await setup(page, { hero: 3, monster: 4 });
   await newGame(page, { adv: 'dragon-jewels', heroes: [{ cls: 'knight' }, { cls: 'healer' }] });
   await autoplay(page, { stopAt: 'd1-shop' });
-  await tap(page, '[data-act=shopBuy][data-id=club]'); // Knight: melee 2+2=4, armor 2-1=1
+  await tap(page, '[data-act=shopBuy][data-id=club]'); // Knight: attack +2, defend -1
   await tap(page, '[data-act=shopHero][data-i="1"]');
-  await tap(page, '[data-act=shopBuy][data-id=dagger]'); // Healer: attack 1+1=2
-  await tap(page, '[data-act=shopBuy][data-id=vest]'); // Healer: armor 1+1=2
+  await tap(page, '[data-act=shopBuy][data-id=vest]'); // Healer: defend +1
   await tap(page, '[data-act=next]');
   await autoplay(page, { stopAt: 'd1-6', stopPhase: 'heroAction' });
 
+  // Knight attacks: still 2 dice; biggest 3 + 2 = 5 beats the crab's 4 → HIT (without the club it would miss)
   await tap(page, '[data-act=fightAction][data-id="atk:sword"]');
   await tap(page, page.locator('[data-act=target]').first());
-  await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '4');
-  await expect(page.locator('.mods')).toContainText('Big Club');
-
-  // armor dice with gear: Knight 2-1 (club) = 1, Healer 1+1 (vest) = 2
-  const armor = await page.evaluate(async () => {
-    const m = await import('./js/classes.js');
-    return window.__pq.S.run.party.map((h) => m.heroArmor(h));
-  });
-  expect(armor).toEqual([1, 2]);
-  // and the monster's turn asks for exactly that many armor dice
+  await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '2');
+  await expect(page.locator('.mods')).toContainText('+2 to your biggest number');
   await tap(page, '[data-act=roll]');
-  for (let i = 0; i < 20; i++) {
-    const f = (await run(page)).fight;
-    if (f.phase === 'monsterRoll') {
-      await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', String(armor[f.pending.hero]));
-      break;
+  await page.waitForFunction(() => window.__pq.S.run.fight.phase === 'note');
+  let n = (await run(page)).fight.note;
+  expect(n.tone).toBe('hit');
+  expect(n.dice).toMatchObject({ aMod: 2 });
+  await expect(page.locator('.tray-total').first()).toHaveText('= 5');
+
+  // Defending, checked straight on the fight engine with dice 4 vs 4:
+  // Healer (vest) 4 + 1 = 5 blocks; Knight (club) 4 − 1 = 3 is hit.
+  const tones = await page.evaluate(async () => {
+    const F = await import('./js/fight.js');
+    const out = {};
+    for (const who of [0, 1]) {
+      const r = structuredClone(window.__pq.S.run);
+      r.party.forEach((h) => { h.dmg = 0; });
+      const m = r.fight.monsters.find((x) => !x.gone);
+      r.fight.used.shield = true; // no Shield Buddy question
+      r.fight.phase = 'monsterRoll';
+      r.fight.pending = { uid: m.uid, hero: who, pool: 2, name: 'Snip Snap' };
+      window.__pqDice = { hero: 4, monster: 4 };
+      F.resolveMonsterRoll(r, window.__pq.ctx.adv, [4]);
+      out[who] = { tone: r.fight.note.tone, mod: r.fight.note.dice.bMod };
     }
-    if (f.phase === 'note') await tap(page, '[data-act=fightNext]');
-    else if (f.phase === 'heroAction') { await tap(page, '[data-act=fightAction][data-id^="atk:"]'); }
-    else if (f.phase === 'pickTarget') await tap(page, page.locator('[data-act=target]').first());
-    else if (f.phase === 'heroRoll') {
-      if (f.pending.hero === 1) await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '2'); // Healer 1 + Dagger 1
-      await tap(page, '[data-act=roll]');
-    }
-    await page.waitForFunction(() => !window.__pq.ui.busy);
-  }
-  expect((await run(page)).fight.phase).toBe('monsterRoll');
+    return out;
+  });
+  expect(tones).toEqual({ 0: { tone: 'ouch', mod: -1 }, 1: { tone: 'good', mod: 1 } });
 });
 
 test('coins are rare and the merchant only sells potions', async ({ page }) => {
