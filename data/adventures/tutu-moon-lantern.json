@@ -1,0 +1,286 @@
+{
+  "id": "tutu-moon-lantern",
+  "title": "Tutu and the Moon Lantern",
+  "start": "c1-1",
+  "allies": ["tutu"],
+  "speakers": {
+    "tutu": { "name": "Tutu", "art": "art/tutu-glow.svg" },
+    "king": { "name": "Goblin King", "art": "art/mon-king.svg" }
+  },
+  "rescue": {
+    "title": "Tutu to the rescue!",
+    "text": "Tutu runs to every hero and licks every face. *Slurp! Slurp! Slurp!* \"Get up, my family! We are WINNING!\""
+  },
+  "tutuLines": [
+    "\"BAT! BAT! I'll catch it! …I didn't catch it.\"",
+    "\"I'm a very brave dog. Mostly.\"",
+    "\"Grrr! That's my family! Leave them alone!\"",
+    "\"Is that a goblin or a big potato? …It's a goblin.\"",
+    "\"Good job! Can I have a biscuit for that?\"",
+    "\"I'm doing my scariest face. *Grrrr.* Is it working?\"",
+    "\"Don't worry, I'm protecting you! From behind you.\"",
+    "\"Tug-of-war! I WIN!\""
+  ],
+  "tutuHit": "Tutu grabs its sleeve and pulls!",
+  "tutuMiss": "Tutu chases his own tail by mistake.",
+  "stickers": {
+    "footprint": { "name": "Footprint Detective", "emoji": "🔍", "color": "#3a9be0" },
+    "batChaser": { "name": "Bat Chaser", "emoji": "🦇", "color": "#7b6cf6" },
+    "patternStar": { "name": "Pattern Star", "emoji": "⭐", "color": "#ffc93c" },
+    "moonHero": { "name": "Moon Lantern Hero", "emoji": "🌙", "color": "#4a5fa8" }
+  },
+  "monsters": {
+    "bat": {
+      "name": "Bramble Bat", "art": "art/mon-bat.svg", "rank": "weak", "health": 1,
+      "stats": { "melee": 1, "ranged": 0, "magic": 0, "armor": 2 },
+      "attack": { "name": "Swoop & Squeak", "stat": "melee" },
+      "defeated": "The bat squeaks and flutters away to find some bugs."
+    },
+    "grabber": {
+      "name": "Goblin Grabber", "art": "art/mon-grabber.svg", "rank": "normal", "health": 2,
+      "stats": { "melee": 2, "ranged": 0, "magic": 0, "armor": 1 },
+      "attack": { "name": "Grabby Hands", "stat": "melee" },
+      "special": { "id": "snackSnatch", "name": "Snack Snatch", "text": "Nom nom. Thank you!" },
+      "defeated": "The goblin drops its spoon and runs to hide behind a tree."
+    },
+    "king": {
+      "name": "Goblin King Grumbletoes", "art": "art/mon-king.svg", "rank": "boss", "health": 4,
+      "stats": { "melee": 2, "ranged": 0, "magic": 0, "armor": 2 },
+      "attack": { "name": "Royal Stomp", "stat": "melee" },
+      "defeated": "The Goblin King sits down with a bump. \"I give up!\""
+    }
+  },
+  "scenes": {
+    "c1-1": {
+      "type": "story", "chapter": 1, "title": "A Star in the Water Bowl", "art": "art/a1-garden.svg",
+      "readAloud": [
+        "It is late at night. Everyone is fast asleep. Suddenly — *ZOOM!* — something tiny and bright falls from the sky… and lands right in Tutu's water bowl. *Splash!*",
+        "Tutu drinks the glowing water. *Slurp, slurp.* Then he opens his mouth and says… \"Hello! WOW! I can TALK!\""
+      ],
+      "gmNote": "Use a big, happy, slightly silly voice for Tutu. Let each hero say hello and ask Tutu one question. Some answers: his favourite food is \"everything\", he thinks the vacuum cleaner is a monster, and he says he can talk \"until the sun comes up\".",
+      "next": "c1-2"
+    },
+    "c1-2": {
+      "type": "talk", "chapter": 1, "title": "The Moon Is Missing", "art": "art/a1-tower.svg", "speaker": "tutu",
+      "readAloud": ["Tutu looks up at the sky and his ears go flat."],
+      "lines": [
+        "\"Oh no. Look at the tall tower! The Moon Lantern is GONE!\"",
+        "\"Every night the Moon Lantern shines on our town. It gives everybody sweet dreams.\"",
+        "\"Without it, everyone will have grumpy dreams. Even me. I'll dream about BATHS.\"",
+        "*sniff sniff* \"I smell something… stinky goblin socks! A goblin took it to Whisper Woods!\"",
+        "\"Let's go! Can I bring my ball? …No? Okay.\""
+      ],
+      "next": "c1-3"
+    },
+    "c1-3": {
+      "type": "choice", "chapter": 1, "title": "Pack Your Bag", "who": "each", "store": "item",
+      "readAloud": ["Before you go, each hero can take one thing in their bag."],
+      "prompt": "pick one thing for your bag!",
+      "gmNote": "Tutu suggests the snack \"for emergencies\", meaning for himself.",
+      "options": [
+        { "icon": "🪢", "label": "Rope", "value": "rope" },
+        { "icon": "🍪", "label": "Snack", "value": "snack" },
+        { "icon": "🏮", "label": "Lantern", "value": "lantern" }
+      ],
+      "next": "c1-4"
+    },
+    "c1-4": {
+      "type": "story", "chapter": 1, "title": "Follow That Nose", "art": "art/a1-bin.svg",
+      "readAloud": [
+        "Tutu puts his nose on the ground. *Sniff, sniff, sniff.* \"This way!\" he shouts, and runs off. You follow him around the corner… to the baker's rubbish bin.",
+        "Tutu is eating an old sausage. \"Mmm. Wrong smell,\" he says. \"But a GOOD smell.\""
+      ],
+      "says": [{ "who": "tutu", "text": "\"Okay, okay. Let me look for footprints instead.\"" }],
+      "gmNote": "Tutu's silly mistake #1.",
+      "next": "c1-5"
+    },
+    "c1-5": {
+      "type": "puzzle", "chapter": 1, "title": "Which Footprint Is the Goblin's?",
+      "gmRead": "Goblins have three long, pointy toes. Which footprint belongs to the goblin?",
+      "puzzle": {
+        "kind": "pickOne",
+        "prompt": "Which footprint is the goblin's?",
+        "options": [
+          { "art": "art/foot-dog.svg", "label": "Paw", "reaction": "That's Tutu's! He walked in a circle." },
+          { "art": "art/foot-cat.svg", "label": "Little paw", "reaction": "Meow! That's the neighbour's cat." },
+          { "art": "art/foot-bird.svg", "label": "Skinny foot", "reaction": "Tweet! A bird walked here." },
+          { "art": "art/foot-goblin.svg", "label": "Three long toes", "correct": true }
+        ]
+      },
+      "solveText": "Yes! Goblin footprints… and they go into Whisper Woods!",
+      "sticker": "footprint",
+      "next": "c1-6"
+    },
+    "c1-6": {
+      "type": "story", "chapter": 1, "title": "Whisper Woods", "art": "art/a1-woods.svg",
+      "readAloud": ["The trees in Whisper Woods go *shhhh, shhhh* in the wind. Glowing mushrooms light the path."],
+      "says": [{ "who": "tutu", "text": "\"Don't worry. I know EVERYTHING about goblins. Goblins are scared of… squirrels! Very scared. True fact.\"" }],
+      "readAloud2": ["Then — *flap, flap, FLAP!* — bats with leafy, prickly wings swoop down from the trees!"],
+      "gmNote": "Setting up Tutu's silly mistake #2 (the squirrels).",
+      "next": "c1-7"
+    },
+    "c1-7": {
+      "type": "fight", "chapter": 1, "title": "Bramble Bats", "art": "art/a1-woods.svg",
+      "readAloud": ["The Bramble Bats flap around your heads. *Squeak! Squeak!* They are fast and hard to hit. Get ready, heroes!"],
+      "gmNote": "Bats are weak (1 health) but have 2 Armor dice. Tutu's Big Bark may scare some away.",
+      "roster": { "1": ["bat", "bat"], "2": ["bat", "bat", "bat"] },
+      "allies": ["tutu"],
+      "victory": {
+        "text": ["The bats are gone! Whisper Woods is quiet again."],
+        "says": [{ "who": "tutu", "text": "\"I was NOT scared. My tail was just… wagging very fast.\"" }]
+      },
+      "next": "c1-8"
+    },
+    "c1-8": {
+      "type": "chapterEnd", "chapter": 1, "title": "Chapter 1 done!",
+      "text": "Chapter 1 done! Tutu is still talking… for now.",
+      "sticker": "batChaser",
+      "next": "c2-1"
+    },
+    "c2-1": {
+      "type": "puzzle", "chapter": 2, "title": "The Stepping Stones", "art": "art/a1-river.svg",
+      "readAloud": [
+        "You come to a river. There are stepping stones across it: red, blue, red, blue, red…",
+        "Tutu shouts, \"Easy! I'll jump on the GREEN one!\" *SPLASH!* The green stone was a frog. Tutu climbs out and shakes himself — *shake, shake, shake!* — and now everybody is wet!"
+      ],
+      "gmRead": "Which stone comes next, so we don't fall in like Tutu?",
+      "gmNote": "Tutu's silly mistake #3.",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "Which stone comes next?",
+        "sequence": [
+          { "shape": "circle", "color": "red" }, { "shape": "square", "color": "blue" },
+          { "shape": "circle", "color": "red" }, { "shape": "square", "color": "blue" },
+          { "shape": "circle", "color": "red" }
+        ],
+        "options": [
+          { "shape": "square", "color": "blue", "label": "Blue", "correct": true },
+          { "shape": "triangle", "color": "green", "label": "Green" },
+          { "shape": "star", "color": "yellow", "label": "Yellow" }
+        ],
+        "wrongText": "Splash! Try again!"
+      },
+      "solveText": "Hop, hop, hop — you're across!",
+      "bonus": "c2-1b",
+      "next": "c2-2"
+    },
+    "c2-1b": {
+      "type": "puzzle", "chapter": 2, "title": "Bonus Puzzle", "art": "art/a1-river.svg", "skippable": true,
+      "readAloud": ["Look! More stones, in a trickier pattern. Can you find the next one?"],
+      "gmNote": "Optional. Skipping costs nothing.",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "Bonus! Which stone comes next?",
+        "sequence": [
+          { "shape": "circle", "color": "red" }, { "shape": "circle", "color": "red" }, { "shape": "square", "color": "blue" },
+          { "shape": "circle", "color": "red" }, { "shape": "circle", "color": "red" }
+        ],
+        "options": [
+          { "shape": "circle", "color": "red", "label": "Red" },
+          { "shape": "square", "color": "blue", "label": "Blue", "correct": true },
+          { "shape": "triangle", "color": "green", "label": "Green" }
+        ],
+        "wrongText": "Splash! Try again!"
+      },
+      "solveText": "You spot a shiny bottle in the reeds — a potion!",
+      "effects": [{ "potion": "choose" }],
+      "sticker": "patternStar",
+      "next": "c2-2"
+    },
+    "c2-2": {
+      "type": "talk", "chapter": 2, "title": "Tutu's Big Ears", "art": "art/a1-camp.svg", "speaker": "tutu",
+      "readAloud": ["You creep up to the goblin camp. Suddenly Tutu's ears go straight up."],
+      "lines": [
+        "\"Shhh! My dog ears can hear something…\"",
+        "\"Somebody is… crying?\"",
+        "\"It's the Goblin King! He's saying: 'It's too DARK in the woods. I'm scared of the dark. That's why I took the Moon Lantern!'\"",
+        "\"Ohhh. Also… I just saw a goblin hugging a squirrel. So goblins are NOT scared of squirrels. Forget I said that.\""
+      ],
+      "next": "c2-3"
+    },
+    "c2-3": {
+      "type": "choice", "chapter": 2, "title": "What Do You Do?", "art": "art/a1-camp.svg",
+      "readAloud": ["The Moon Lantern glows inside the biggest tent. The Goblin King is in there, sniffling."],
+      "prompt": "What do you do?",
+      "gmNote": "Every choice works. Talking and sneaking can make the fight smaller.",
+      "options": [
+        { "icon": "🤝", "label": "Talk to the Goblin King", "next": "c2-4a" },
+        { "icon": "🤫", "label": "Sneak in and take the lantern", "next": "c2-4b" },
+        { "icon": "⚔️", "label": "Charge!", "next": "c2-5" }
+      ]
+    },
+    "c2-4a": {
+      "type": "test", "chapter": 2, "title": "Make Friends", "testName": "Make Friends", "art": "art/a1-king.svg",
+      "readAloud": ["You walk up to the Goblin King's tent and say hello. He peeks out, with big wet eyes."],
+      "stat": "magic", "skills": ["kindHeart"],
+      "items": { "snack": { "label": "Offer your snack", "consume": true, "consumeText": "He eats your snack in one bite. Crumbs everywhere." } },
+      "difficulty": 5, "mode": "group",
+      "success": { "text": "The Goblin King sniffs. \"You… want to be my friend?\" He nods slowly. But two of his goblins shout, \"NO! The lantern is OURS!\"", "next": "c2-5s" },
+      "fail": { "text": "The Goblin King stamps his foot. \"NO! It's MINE!\" His goblins grab their pots and spoons!", "next": "c2-5" }
+    },
+    "c2-4b": {
+      "type": "test", "chapter": 2, "title": "Sneak", "testName": "Sneak", "art": "art/a1-camp.svg",
+      "readAloud": ["You tiptoe towards the big tent. Shhh… very, very quietly."],
+      "stat": "ranged", "skills": ["sneaky"],
+      "items": { "lantern": { "label": "You can see where to step" } },
+      "difficulty": 5, "mode": "group",
+      "success": { "text": "You tiptoe in and grab the Moon Lantern! But the Goblin King wakes up and starts to cry. \"Please don't take my light…\" Two goblins jump up: \"Give it BACK!\"", "next": "c2-5s" },
+      "fail": { "text": "You step on a squeaky toy. *SQUEAK!* Every goblin wakes up!", "next": "c2-5" }
+    },
+    "c2-5": {
+      "type": "fight", "chapter": 2, "title": "The Goblin King's Camp", "art": "art/a1-camp.svg",
+      "readAloud": ["Goblins pour out of the tents, waving pots and spoons! And here comes the Goblin King Grumbletoes himself: *STOMP, STOMP!*"],
+      "gmNote": "The Goblin King gives up when he drops to 2 health. Grabbers steal snacks instead of doing damage.",
+      "roster": { "1": ["king", "grabber"], "2": ["king", "grabber", "grabber"] },
+      "allies": ["tutu"],
+      "giveUp": { "type": "king", "atHp": 2, "text": "\"Okay, OKAY! I give up! I'm sorry!\"" },
+      "victory": { "text": ["The goblins are gone, and the Goblin King has given up. The Moon Lantern is safe!"] },
+      "next": "c2-6"
+    },
+    "c2-5s": {
+      "type": "fight", "chapter": 2, "title": "The Lantern Guards", "art": "art/a1-camp.svg",
+      "readAloud": ["Two goblins run at you, waving spoons! The Goblin King watches and cheers… for YOU!"],
+      "gmNote": "The smaller fight. Grabbers steal snacks instead of doing damage.",
+      "roster": { "1": ["grabber"], "2": ["grabber", "grabber"] },
+      "allies": ["tutu"],
+      "victory": { "text": ["The goblins run away to hide behind the trees. The Goblin King claps his hands."] },
+      "next": "c2-6"
+    },
+    "c2-6": {
+      "type": "choice", "chapter": 2, "title": "A Light for the Goblin King", "art": "art/a1-king.svg",
+      "readAloud": [
+        "The Goblin King hugs the Moon Lantern and sniffles. \"I just don't like the dark.\"",
+        "Tutu walks over and licks his nose. *Slurp.* Then Tutu says, \"I have an idea. The star I drank is still in my tummy. If I give it to him, it can be his very own night light… but then I can't talk anymore.\""
+      ],
+      "gmRead": "Should Tutu give his star to the Goblin King?",
+      "gmNote": "There is no wrong answer. Let her think about it and explain why.",
+      "prompt": "Should Tutu give his star?",
+      "options": [
+        { "icon": "⭐", "label": "Yes, give him the star", "next": "c2-7a" },
+        { "icon": "🌙", "label": "No, find another way", "next": "c2-7b" }
+      ]
+    },
+    "c2-7a": {
+      "type": "ending", "chapter": 2, "title": "Tutu's Gift", "art": "art/a1-ending.svg",
+      "readAloud": [
+        "Tutu looks at each of you. \"Before I stop talking, I want to say something. You are the best family a dog could have. I love you. And… can I have a biscuit tomorrow?\"",
+        "Then — *HIC!* — Tutu hiccups, and a tiny bright star pops out and floats over to the Goblin King. \"My own night light!\" the king cries. \"Thank you! And I'm sorry I took the Moon Lantern.\"",
+        "You all carry the Moon Lantern back to the tall tower and hang it up. The moon glows again. Tutu wags his tail and says… \"Woof!\""
+      ],
+      "closing": ["That night, everybody in town had the sweetest dreams. Even the Goblin King."],
+      "gmNote": "Tomorrow, give the real Tutu a treat and ask her to tell him the story.",
+      "sticker": "moonHero"
+    },
+    "c2-7b": {
+      "type": "ending", "chapter": 2, "title": "The Lantern Deal", "art": "art/a1-ending.svg",
+      "readAloud": [
+        "Tutu thinks very hard. Then his tail starts wagging. \"I know! The Goblin King can borrow the Moon Lantern every Friday night!\" The Goblin King jumps up and down. \"Fridays! Yay!\"",
+        "You all carry the Moon Lantern back to the tall tower and hang it up. The moon glows. Far away, the sun starts to rise.",
+        "Tutu yawns. \"My talking is almost finished. You are the best family a dog could have. I love you. And… can I have a biscuit tomorrow?\" Then Tutu says… \"Woof!\""
+      ],
+      "closing": ["That night, everybody in town had the sweetest dreams. Even the Goblin King."],
+      "gmNote": "Tomorrow, give the real Tutu a treat and ask her to tell him the story.",
+      "sticker": "moonHero"
+    }
+  }
+}

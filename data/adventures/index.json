@@ -1,0 +1,29 @@
+{
+  "adventures": [
+    {
+      "id": "tutu-moon-lantern",
+      "file": "data/adventures/tutu-moon-lantern.json",
+      "title": "Tutu and the Moon Lantern",
+      "pitch": "Tonight, Tutu can talk! But someone stole the Moon Lantern…",
+      "length": "about 30 min · 2 chapters",
+      "cover": "art/a1-garden.svg",
+      "gmInfo": [
+        "Silly and warm. Tutu fights alongside the heroes, his chatter moves the plot along, and a few of his confident \"facts\" turn out to be silly mistakes.",
+        "Chapter 1: The Talking Dog (about 15 min). Chapter 2: The Goblin King (about 15 min)."
+      ]
+    },
+    {
+      "id": "dragon-jewels",
+      "file": "data/adventures/dragon-jewels.json",
+      "title": "The Dragon's Lost Jewels",
+      "pitch": "A baby dragon needs your help: pirates stole his mama's magic jewels!",
+      "length": "about 30 min · 2 chapters",
+      "cover": "art/a2-village.svg",
+      "gmInfo": [
+        "A classic dungeon crawl: quest giver, cave, door riddle, monsters, a trap, a pirate boss and treasure. Tutu is not in this adventure.",
+        "**Ha Long** means \"descending dragon\". The legend says a mother dragon and her children came down from the sky to protect the people, and spat out jewels and jade that turned into the islands of the bay.",
+        "Chapter 1: The Sea Cave (about 15 min). Chapter 2: Captain Grubble (about 15 min)."
+      ]
+    }
+  ]
+}

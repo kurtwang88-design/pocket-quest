@@ -1,0 +1,197 @@
+{
+  "id": "dragon-jewels",
+  "title": "The Dragon's Lost Jewels",
+  "start": "d1-1",
+  "allies": [],
+  "speakers": {
+    "pip": { "name": "Pip", "art": "art/pip.svg" },
+    "door": { "name": "The Talking Door", "art": "art/door-face.svg" },
+    "grubble": { "name": "Captain Grubble", "art": "art/mon-grubble.svg" },
+    "mother": { "name": "Mother Dragon", "art": "art/mother-dragon.svg" }
+  },
+  "tracker": [
+    { "id": "green", "label": "Green Jewel", "color": "#3cb371", "icon": "💎" },
+    { "id": "blue", "label": "Blue Jewel", "color": "#3a8ee6", "icon": "💎" },
+    { "id": "white", "label": "White Pearl", "color": "#b9b4a8", "icon": "⚪" }
+  ],
+  "rescue": {
+    "title": "Pip to the rescue!",
+    "text": "Pip flaps his little wings and blows warm, sparkly bubbles all over everybody. *Bloop, bloop, bloop!* The bubbles pop — and everyone feels cosy and brave again!"
+  },
+  "stickers": {
+    "magicReader": { "name": "Magic Reader", "emoji": "📖", "color": "#ff8a3d" },
+    "crabWrangler": { "name": "Crab Wrangler", "emoji": "🦀", "color": "#e8505b" },
+    "shapeMaster": { "name": "Shape Master", "emoji": "🔷", "color": "#3a9be0" },
+    "dragonFriend": { "name": "Dragon Friend", "emoji": "🐉", "color": "#3cb371" }
+  },
+  "monsters": {
+    "crab": {
+      "name": "Snappy Crab", "art": "art/mon-crab.svg", "rank": "normal", "health": 2,
+      "stats": { "melee": 2, "ranged": 0, "magic": 0, "armor": 2 },
+      "attack": { "name": "Snip Snap", "stat": "melee" },
+      "special": { "id": "pinch", "name": "Pinch!", "text": "Ouch, my finger!" },
+      "defeated": "The crab scuttles away sideways. Sideways is the only way crabs know."
+    },
+    "deckhand": {
+      "name": "Goblin Deckhand", "art": "art/mon-deckhand.svg", "rank": "weak", "health": 1,
+      "stats": { "melee": 0, "ranged": 1, "magic": 0, "armor": 1 },
+      "attack": { "name": "Soggy Sock Slingshot", "stat": "ranged" },
+      "defeated": "The deckhand slips on a fish and slides off the ship. *Splash!* He swims away."
+    },
+    "grubble": {
+      "name": "Captain Grubble", "art": "art/mon-grubble.svg", "rank": "boss", "health": 4,
+      "stats": { "melee": 2, "ranged": 0, "magic": 0, "armor": 2 },
+      "attack": { "name": "Hooky Swipe", "stat": "melee" },
+      "special": { "id": "smokePuff", "name": "Smoke Puff", "text": "*POOF!* Grubble hides in a cloud of smoke! The next attack against him rolls 1 fewer die." },
+      "defeated": "Captain Grubble paddles away in a bathtub."
+    }
+  },
+  "scenes": {
+    "d1-1": {
+      "type": "talk", "chapter": 1, "title": "A Little Dragon Knocks", "art": "art/a2-village.svg", "speaker": "pip",
+      "readAloud": ["You live in a little fishing village beside a green, sparkly bay. One morning — *knock, knock, knock!* — you open the door. A baby dragon is standing there. He is small and blue, and he looks very worried."],
+      "lines": [
+        "\"Hello. My name is Pip.\"",
+        "\"Pirates stole my mama's three magic jewels: a Green one, a Blue one, and a White Pearl!\"",
+        "\"My mama is the Mother Dragon. She protects the whole bay. But without her jewels, she's too tired to fly.\"",
+        "\"The pirate is Captain Grubble. He's hiding in the Sea Cave. Please, will you help?\""
+      ],
+      "gmNote": "Use a small, worried voice for Pip. Let the heroes ask questions. Captain Grubble is a goblin pirate with a hook and a very big nose. The cave is \"past the big rock that looks like a turtle\".",
+      "next": "d1-2"
+    },
+    "d1-2": {
+      "type": "choice", "chapter": 1, "title": "Pack Your Bag", "who": "each", "store": "item",
+      "readAloud": ["Before you go, each hero can take one thing in their bag."],
+      "prompt": "pick one thing for your bag!",
+      "options": [
+        { "icon": "🪢", "label": "Rope", "value": "rope" },
+        { "icon": "🍪", "label": "Snack", "value": "snack" },
+        { "icon": "🏮", "label": "Lantern", "value": "lantern" }
+      ],
+      "next": "d1-3"
+    },
+    "d1-3": {
+      "type": "choice", "chapter": 1, "title": "To the Sea Cave", "art": "art/a2-village.svg",
+      "readAloud": ["The Sea Cave is past the big rock that looks like a turtle. There are two ways to get there."],
+      "prompt": "How do you get to the Sea Cave?",
+      "options": [
+        { "icon": "🚣", "label": "Row a little boat", "next": "d1-4a" },
+        { "icon": "🧗", "label": "Walk along the cliff path", "next": "d1-4b" }
+      ]
+    },
+    "d1-4a": {
+      "type": "test", "chapter": 1, "title": "Row, Row, Row", "testName": "Row, Row, Row", "art": "art/a2-village.svg",
+      "readAloud": ["You climb into a little wooden boat. Pip sits at the front. Ready… row!"],
+      "stat": "melee", "skills": ["strong"], "difficulty": 4, "mode": "group",
+      "success": { "text": "Splish, splash! You row straight to the cave. Pip claps his little claws.", "next": "d1-5" },
+      "fail": { "text": "You row… in a circle. And another circle. Pip giggles so much he falls in the boat. Finally, you get there — dizzy but okay!", "next": "d1-5" }
+    },
+    "d1-4b": {
+      "type": "test", "chapter": 1, "title": "The Cliff Path", "testName": "The Cliff Path", "art": "art/a2-village.svg",
+      "readAloud": ["The cliff path is high and narrow. Watch your step!"],
+      "stat": "ranged", "skills": ["sharpEyes"], "difficulty": 4, "mode": "group",
+      "success": { "text": "You spot the safe path — and a bird's nest with a shiny bottle inside. A potion!", "effects": [{ "potion": "roller" }], "next": "d1-5" },
+      "fail": { "text": "The path is slippery! You slide down on your bottom — *wheee!* — right to the cave door.", "next": "d1-5" }
+    },
+    "d1-5": {
+      "type": "magicWord", "chapter": 1, "title": "The Talking Door", "art": "art/a2-door.svg",
+      "readAloud": ["The Sea Cave has a big stone door with a face on it. The face opens one eye. \"Nobody comes in,\" it rumbles, \"unless they read the magic word!\""],
+      "word": "OPEN", "picture": "art/word-open.svg",
+      "successText": ["\"Correct!\" says the door. *Rumble, rumble…* It opens. \"Come in. And wipe your feet!\""],
+      "sticker": "magicReader",
+      "next": "d1-6"
+    },
+    "d1-6": {
+      "type": "fight", "chapter": 1, "title": "Snappy Crabs", "art": "art/a2-cave.svg",
+      "readAloud": ["Inside, it is wet and drippy. *Click, clack, click!* Giant crabs walk sideways out of the shadows. They snap their claws: *SNIP! SNAP!*"],
+      "gmNote": "If a crab hits, that hero rolls 1 fewer die on their next attack (never fewer than 1).",
+      "roster": { "1": ["crab"], "2": ["crab", "crab"] },
+      "victory": {
+        "text": ["In an old crab shell, something glows green… It's the **Green Jewel**!"],
+        "effects": [{ "flag": "green" }]
+      },
+      "next": "d1-7"
+    },
+    "d1-7": {
+      "type": "chapterEnd", "chapter": 1, "title": "Chapter 1 done!",
+      "text": "One jewel found! Two more to go.",
+      "sticker": "crabWrangler",
+      "next": "d2-1"
+    },
+    "d2-1": {
+      "type": "puzzle", "chapter": 2, "title": "The Jewel Wall", "art": "art/a2-wall.svg",
+      "readAloud": ["Deeper in the cave you find a wall with three funny-shaped holes. On the floor are some shells."],
+      "says": [{ "who": "pip", "text": "\"The Blue Jewel is behind this wall!\"" }],
+      "gmRead": "Can you put each shell in the hole with the same shape?",
+      "puzzle": {
+        "kind": "match",
+        "prompt": "Put each shell in the matching hole!",
+        "pieces": [
+          { "id": "round", "label": "Round shell", "art": "art/shell-round.svg", "slot": "circle" },
+          { "id": "tri", "label": "Triangle shell", "art": "art/shell-triangle.svg", "slot": "triangle" },
+          { "id": "starfish", "label": "Starfish", "art": "art/starfish.svg", "slot": "star" }
+        ],
+        "slots": [
+          { "id": "star", "label": "Star", "shape": "star" },
+          { "id": "circle", "label": "Circle", "shape": "circle" },
+          { "id": "triangle", "label": "Triangle", "shape": "triangle" }
+        ]
+      },
+      "solveText": "*Rumble, rumble* — the wall slides open. There's the **Blue Jewel**!",
+      "effects": [{ "flag": "blue" }],
+      "sticker": "shapeMaster",
+      "bonus": "d2-1b",
+      "next": "d2-2"
+    },
+    "d2-1b": {
+      "type": "puzzle", "chapter": 2, "title": "Bonus: The Big Clam", "art": "art/a2-wall.svg", "skippable": true,
+      "readAloud": ["A big clam opens its mouth. How many pearls are inside?"],
+      "gmNote": "Optional. Skipping costs nothing.",
+      "puzzle": { "kind": "count", "prompt": "How many pearls?", "emoji": "⚪", "n": 5, "max": 10 },
+      "solveText": "The clam says, \"You can count! Take this!\" — a potion.",
+      "effects": [{ "potion": "choose" }],
+      "next": "d2-2"
+    },
+    "d2-2": {
+      "type": "test", "chapter": 2, "title": "The Wobbly Rope Bridge", "testName": "Cross the Bridge", "art": "art/a2-bridge.svg",
+      "readAloud": ["There's a deep, deep hole with a wobbly rope bridge across it. *Wibble, wobble!* Far below, the sea goes *WHOOSH*."],
+      "statChoice": ["ranged", "melee"], "statLabels": { "ranged": "Balance", "melee": "Hold on tight" },
+      "items": { "rope": { "label": "Rope" } },
+      "difficulty": 5, "mode": "each",
+      "success": { "text": "You cross like a cat!" },
+      "fail": {
+        "text": "Wobble, wobble — WHOOPS! You end up hanging upside down… Pip grabs your boots and pulls you up.",
+        "effects": [{ "loseItem": "snack", "text": "Your snack falls into the sea! A fish jumps up and catches it. \"Thank you!\" says the fish." }]
+      },
+      "next": "d2-3"
+    },
+    "d2-3": {
+      "type": "magicWord", "chapter": 2, "title": "The Basket Lift", "art": "art/a2-basket.svg",
+      "readAloud": ["On the other side, there's a big basket on a rope. It goes up to a secret cave lake. A sign says: *Say the magic word to go up!*"],
+      "word": "UP", "picture": "art/word-up.svg",
+      "successText": ["*Creak, creak* — the basket goes up, up, UP!"],
+      "next": "d2-4"
+    },
+    "d2-4": {
+      "type": "fight", "chapter": 2, "title": "Captain Grubble", "art": "art/a2-ship.svg",
+      "readAloud": ["In the middle of a cave lake floats a tiny pirate ship. On the deck stands a goblin with a hook, a hat, and a VERY big nose. \"Arr! I be Captain Grubble! These jewels be MINE!\" In his hand is the **White Pearl**."],
+      "gmNote": "The first time Grubble is hit he hides in smoke (next attack on him: 1 fewer die). He gives up at 1 health.",
+      "roster": { "1": ["grubble", "deckhand"], "2": ["grubble", "deckhand", "deckhand"] },
+      "giveUp": { "type": "grubble", "atHp": 1, "text": "\"Arr… you win! Take the silly pearl. I'm going home to my mum.\" He paddles away in a bathtub." },
+      "victory": { "text": ["All three jewels!"], "says": [{ "who": "pip", "text": "\"You did it! Mama will be SO happy!\"" }], "effects": [{ "flag": "white" }] },
+      "next": "d2-5"
+    },
+    "d2-5": {
+      "type": "ending", "chapter": 2, "title": "The Mother Dragon", "art": "art/a2-dragon.svg",
+      "readAloud": [
+        "You climb out of the cave with Pip. Suddenly the sky goes dark. Something HUGE is flying down… It's the **Mother Dragon**! She is long and green and gold, with whiskers like a cat.",
+        "\"Thank you, brave heroes,\" she says in a deep, kind voice. \"Now I will keep the pirates away forever.\"",
+        "She holds the three magic jewels and sings a long, low song. Then she opens her mouth — and out come hundreds and hundreds of shining jewels! *Splash, splash, splash!* Each jewel grows… and grows… into a rocky green island.",
+        "Now there's a wall of islands across the bay, and no pirate ship can ever get through."
+      ],
+      "says": [{ "who": "pip", "text": "\"That's why our bay has SO many islands! People call it **Ha Long** — the place where the dragon came down!\"" }],
+      "gmNote": "This is based on the real legend of Ha Long Bay. In a few days you'll see the \"dragon's jewels\" for real. Ask the heroes to try counting the islands from the boat (there are more than a thousand!).",
+      "sticker": "dragonFriend"
+    }
+  }
+}
