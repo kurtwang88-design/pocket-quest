@@ -5,6 +5,7 @@ import { CLASSES, CLASS_ORDER, STATS, newHero, heroArt } from './classes.js';
 import { rollPool, highest } from './dice.js';
 import { clearState } from './store.js';
 import { sfx } from './fx.js';
+import { VERSION, DOWNLOAD_MB } from './version.js';
 import * as P from './play.js';
 
 // ---------- home ----------
@@ -14,7 +15,7 @@ export function homeView() {
     : ui.offline === 'unsupported' ? '<span class="badge">Online only</span>'
       : ui.progress && ui.progress.artTotal ? `<span class="badge wait">Downloading pictures ${ui.progress.artCached}/${ui.progress.artTotal}…</span>`
         : '<span class="badge wait">Getting ready…</span>';
-  const firstNote = ui.offline !== true && !S.seenDownloadNote ? '<p class="small first-note">First download is about 5 MB. Wi-Fi is best. 📶</p>' : '';
+  const firstNote = ui.offline !== true && !S.seenDownloadNote ? `<p class="small first-note">First download is about ${DOWNLOAD_MB} MB. Wi-Fi is best. 📶</p>` : '';
   if (ui.offline === true && !S.seenDownloadNote) S.seenDownloadNote = true;
   const cont = S.run ? `<button class="btn huge primary" data-act="continue">▶ Continue<small>${esc(S.run.advTitle || '')}</small></button>` : '';
   return `<main class="home">
@@ -129,6 +130,13 @@ on('heroDone', async () => {
     gmBonus: 0,
     coins: (a.startCoinsPerHero || 0) * d.heroes.length,
     tutuLinesUsed: [],
+    teamItem: null,
+    teamItemUsed: false,
+    grants: {},
+    allies: {},
+    buddies: [],
+    levelsDone: [],
+    effectsDone: [],
     fight: null,
   };
   ui.draft = null;
@@ -166,11 +174,33 @@ export function settingsView() {
       <div class="set-row"><div><b>GM notes</b><small>Keep the GM notes open on every scene.</small></div>${seg('gmNotesOpen', [[false, 'Closed'], [true, 'Open']])}</div>
       <div class="set-row"><div><b>Sound</b><small>Little dice and sparkle sounds.</small></div>${seg('sound', [[false, 'Off'], [true, 'On']])}</div>
       <div class="set-row"><div><b>Text size</b><small>Size of the read-aloud text.</small></div>${seg('textSize', [['s', 'S'], ['m', 'M'], ['l', 'L']])}</div>
+      <div class="set-row"><div><b>Credits &amp; thanks</b><small>Photo references, and who helped make the game.</small></div><button class="btn" data-act="credits">📜 Credits</button></div>
       <div class="set-row"><div><b>Reset</b><small>Delete the saved game and all stickers.</small></div><button class="btn danger" data-act="reset">Reset all progress</button></div>
-      <p class="small about">Pocket Quest · original rules and stories · works offline once installed.</p>
+      <p class="small about">Pocket Quest ${esc(VERSION)} · original rules and stories · works offline once installed.</p>
     </main>`;
 }
 on('settings', () => { S.screen = 'settings'; commit(); });
+
+// ---------- credits (update-spec §8.4): a plain GM page, data/credits.json is precached ----------
+
+export function creditsView() {
+  const top = `<header class="topbar"><button class="icon-btn" data-act="settings" aria-label="Back">↩︎</button><div class="topbar-title">Credits &amp; thanks</div><span class="icon-btn"></span></header>`;
+  const c = ui.credits;
+  if (!c) {
+    fetch('data/credits.json').then((r) => r.json()).then((j) => { ui.credits = j; rerender(); })
+      .catch(() => { ui.credits = { images: [], notes: [], error: true }; rerender(); });
+    return `${top}<main class="setup credits"><p>Loading…</p></main>`;
+  }
+  const rows = (c.images || []).map((x) => `<li class="credit"><b>${esc(x.name)}</b><br>
+    <span class="small">Illustration based on this photo: “${esc(x.title)}” by ${esc(x.author)}, <a href="${esc(x.licenceUrl || x.url)}" target="_blank" rel="noopener">${esc(x.licence)}</a>
+    · <a href="${esc(x.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></span></li>`).join('');
+  return `${top}<main class="setup credits" data-testid="credits">
+    <h2>Real places</h2>
+    ${rows ? `<ul class="credit-list">${rows}</ul>` : '<p class="small">No photo-based pictures.</p>'}
+    <h2>Thanks</h2>${(c.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}
+  </main>`;
+}
+on('credits', () => { S.screen = 'credits'; commit(); });
 on('setting', (d) => {
   let v = d.v;
   if (v === 'true') v = true;

@@ -82,7 +82,7 @@ test('gear adds to the biggest number rolled, never extra dice', async ({ page }
 test('coins are rare and the merchant only sells potions', async ({ page }) => {
   await setup(page);
   await newGame(page, { adv: 'tutu-moon-lantern', heroes: [{ cls: 'archer' }, { cls: 'wizard' }] });
-  await autoplay(page, { stopAt: 'c1-shop' });
+  await autoplay(page, { stopAt: 'c1-shop', choices: { 'c1-3': 1 } }); // snack: no rope coins before c2-0
   await tap(page, '[data-act=shopBuy][data-id=dagger]');
   await tap(page, '[data-act=shopHero][data-i="1"]');
   await tap(page, '[data-act=shopBuy][data-id=dagger]');

@@ -158,6 +158,12 @@ export async function autoplay(page, plan = {}) {
         await click(page, '[data-act=next]');
         break;
       }
+      case 'itemMoment':
+        log.items = log.items || {};
+        if (!sub.stage && await page.locator('[data-act=itemUse]').count()) { log.items[s.id] = 'use'; await click(page, '[data-act=itemUse]'); }
+        else if (sub.potionPick) await click(page, '[data-act=givePotion]');
+        else { if (!log.items[s.id]) log.items[s.id] = 'without'; await click(page, '[data-act=itemNext]'); }
+        break;
       case 'ending':
         if (sub.stage === 'celebrate') await click(page, '[data-act=finish]');
         else await click(page, '[data-act=endingDone]');

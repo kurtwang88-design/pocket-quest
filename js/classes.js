@@ -10,10 +10,11 @@ export const STATS = {
 export const HEALTH_LABELS = ['Bruised', 'Hurt', 'Knocked Out'];
 export const TUTU_LABELS = ['Fluffy', 'Wobbly', 'Flop'];
 
+// The team bag (update-spec §1.9): the team packs ONE item per adventure, used up at its item moment.
 export const ITEMS = {
-  rope: { name: 'Rope', icon: '🪢', desc: '+1 die on climbing or balancing tests.' },
-  snack: { name: 'Snack', icon: '🍪', desc: '+1 die on talking or making-friends tests. Eat it to heal 1 damage.' },
-  lantern: { name: 'Lantern', icon: '🏮', desc: '+1 die on finding or looking tests in dark places.' },
+  rope: { name: 'Rope', icon: '🪢', desc: 'Shortcuts and rescues.' },
+  snack: { name: 'Snack', icon: '🍪', desc: 'Making friends.' },
+  lantern: { name: 'Lantern', icon: '🏮', desc: 'Finding secrets in the dark.' },
 };
 
 export const CLASSES = {
@@ -95,7 +96,7 @@ export function artFallback(src) {
 }
 
 export function newHero(cls, look, name) {
-  return { cls, look, name, dmg: 0, potions: CLASSES[cls].potions, item: null, aim: 0, pinch: false };
+  return { cls, look, name, dmg: 0, potions: CLASSES[cls].potions, aim: 0, pinch: false };
 }
 
 export function hasBonus(hero, id) {
@@ -139,8 +140,12 @@ export const TEAM_SKILLS = {
 
 // Level-up state for the current run. Grants last until the adventure ends.
 export function grants(run) {
-  if (!run.grants) run.grants = { attackBonus: 0, attackDie: 0, team: [], labels: [] };
-  return run.grants;
+  const g = run.grants && typeof run.grants === 'object' ? run.grants : (run.grants = {});
+  if (typeof g.attackBonus !== 'number') g.attackBonus = 0;
+  if (typeof g.attackDie !== 'number') g.attackDie = 0;
+  if (!Array.isArray(g.team)) g.team = [];
+  if (!Array.isArray(g.labels)) g.labels = [];
+  return g;
 }
 
 // Shown totals are capped at 1–9 (update-spec §1.8).

@@ -110,3 +110,54 @@ test('Big Hug heals everyone by 1; Giant Star does 2 damage', () => {
   F.resolveHeroRoll(run, ADV, [6]);
   assert.equal(f.monsters[0].hp, 1);
 });
+
+// ---------- pq-v4.2 ----------
+import { readFileSync } from 'node:fs';
+import { migrate, SCHEMA } from '../js/migrate.js';
+
+test('migration: a pq-v4.1 save gets one team bag and the missing v4 fields', () => {
+  const s = JSON.parse(readFileSync(new URL('./fixtures/pq-v4.1-save.json', import.meta.url)));
+  migrate(s);
+  assert.equal(s.schema, SCHEMA);
+  assert.equal(s.run.teamItem, 'lantern', 'first hero\'s item becomes the team item');
+  assert.equal(s.run.teamItemUsed, false);
+  assert.ok(s.run.party.every((h) => !('item' in h)), 'hero items removed');
+  assert.deepEqual([s.run.levelsDone, s.run.effectsDone, s.run.buddies], [[], [], []]);
+  assert.deepEqual(s.campaigns, {});
+  assert.equal(s.facts.length, 1, 'Fact Book kept');
+  migrate(s); // idempotent
+  assert.equal(s.run.teamItem, 'lantern');
+});
+
+test('migration: an old save with no items gets an empty bag; a fresh save is untouched', () => {
+  const s = migrate({ run: { party: [{ cls: 'archer', item: null }] } });
+  assert.equal(s.run.teamItem, null);
+  const t = migrate({ schema: SCHEMA, run: { teamItem: 'rope', teamItemUsed: true, party: [] } });
+  assert.equal(t.run.teamItemUsed, true);
+});
+
+test('migrated save plays on: grants() fills an empty grants object and a fight still runs', () => {
+  const s = migrate(JSON.parse(readFileSync(new URL('./fixtures/pq-v4.1-save.json', import.meta.url))));
+  const G = grants(s.run);
+  assert.deepEqual([G.attackBonus, G.attackDie, G.team, G.labels], [0, 0, [], []]);
+  const adv = JSON.parse(readFileSync(new URL('../data/adventures/golden-turtle.json', import.meta.url)));
+  F.startFight(s.run, adv, { ...adv.scenes['c2-6'], id: 'c2-6' });
+  F.begin(s.run, adv);
+  assert.equal(s.run.fight.phase, 'heroAction');
+  assert.ok(F.heroOptions(s.run, 0).every((o) => o.id !== 'snack'), 'no Eat Snack tile any more');
+});
+
+test('weakenNextFight drops the last non-boss monster, or hurts the boss / lone monster', () => {
+  const adv = { monsters: { a: { rank: 'normal' }, b: { rank: 'weak' }, boss: { rank: 'boss' } } };
+  assert.deepEqual(F.weakenRoster(['a', 'a', 'b'], adv), { roster: ['a', 'a'], hurt: null });
+  assert.deepEqual(F.weakenRoster(['boss', 'a', 'b'], adv), { roster: ['boss', 'a'], hurt: null });
+  assert.deepEqual(F.weakenRoster(['boss', 'a'], adv), { roster: ['boss', 'a'], hurt: 0 }, 'only the boss would be left');
+  assert.deepEqual(F.weakenRoster(['boss'], adv), { roster: ['boss'], hurt: 0 });
+  assert.deepEqual(F.weakenRoster(['a'], adv), { roster: ['a'], hurt: 0 }, 'no monsters would be left');
+  const run = mkRun(['knight']);
+  run.weaken = 1;
+  F.startFight(run, { monsters: { ...ADV.monsters } }, { id: 'f', roster: { 1: ['sprite', 'sprite'] } });
+  assert.equal(run.fight.monsters.length, 1);
+  assert.equal(run.fight.weakened, true);
+  assert.equal(run.weaken, 0, 'used up by one fight');
+});

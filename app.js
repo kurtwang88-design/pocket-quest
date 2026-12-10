@@ -1,6 +1,6 @@
 // Pocket Quest entry point: rendering, events, offline status and updates.
 import { S, ui, ctx, actions, setRender, commit, rerender, loadAdventure, loadIndex } from './js/core.js';
-import { homeView, setupView, stickersView, settingsView, modalView } from './js/screens.js';
+import { homeView, setupView, stickersView, settingsView, creditsView, modalView } from './js/screens.js';
 import { playView } from './js/play.js';
 import { setSound, initSpeech, keepAwake } from './js/fx.js';
 
@@ -31,6 +31,7 @@ function render() {
   } else if (S.screen === 'setup' && ui.draft) html = setupView();
   else if (S.screen === 'stickers') html = stickersView();
   else if (S.screen === 'settings') html = settingsView();
+  else if (S.screen === 'credits') html = creditsView();
   else { S.screen = 'home'; html = homeView(); }
   app.innerHTML = html + (ui.update ? '<button class="update-bar" data-act="applyUpdate">Update available — tap to refresh</button>' : '');
   overlay.innerHTML = modalView();

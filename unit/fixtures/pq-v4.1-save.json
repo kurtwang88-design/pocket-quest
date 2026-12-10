@@ -1,0 +1,25 @@
+{
+  "settings": { "diceMode": "app", "gmNotesOpen": false, "sound": false, "textSize": "m" },
+  "stickers": [{ "id": "a3s1", "name": "Bridge Hopper", "emoji": "🌉", "color": "#e8505b", "adventure": "Tutu and the Golden Turtle", "date": "2026-12-10" }],
+  "facts": [{ "title": "Sword Lake", "text": ["This lake is called Hoan Kiem."], "art": "art/fact-a3-lake.webp", "adventure": "Tutu and the Golden Turtle" }],
+  "completed": [],
+  "screen": "play",
+  "seenDownloadNote": true,
+  "run": {
+    "advId": "golden-turtle",
+    "advTitle": "Tutu and the Golden Turtle",
+    "sceneId": "c2-1",
+    "sub": {},
+    "party": [
+      { "cls": "knight", "look": 1, "name": "Mia", "dmg": 1, "potions": 1, "item": "lantern", "aim": 0, "pinch": false, "weapon": "dagger", "armor": "vest" },
+      { "cls": "healer", "look": 2, "name": "Leo", "dmg": 0, "potions": 2, "item": "snack", "aim": 0, "pinch": false, "weapon": "dagger" }
+    ],
+    "tutu": { "dmg": 0 },
+    "flags": {},
+    "stickers": ["a3s1"],
+    "gmBonus": 0,
+    "coins": 3,
+    "tutuLinesUsed": [],
+    "fight": null
+  }
+}

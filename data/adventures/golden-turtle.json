@@ -152,9 +152,9 @@
         "stat": "melee"
       },
       "special": {
-        "id": "snackSnatch",
-        "name": "Snack Snatch",
-        "text": "Nom! Thank you!"
+        "id": "pinch",
+        "name": "Pinch!",
+        "text": "Beep! Wobbly hands!"
       },
       "defeated": "The rat beeps its horn and scoots off on its toy scooter."
     },
@@ -289,14 +289,14 @@
     "c1-4": {
       "type": "choice",
       "chapter": 1,
-      "title": "Pack Your Bag",
-      "who": "each",
-      "store": "item",
+      "title": "Pack the Team Bag",
+      "who": "team",
+      "store": "teamItem",
       "readAloud": [
-        "Before you go, each hero can take one thing in their bag."
+        "Before you go, your team packs ONE thing. You can only use it once, so choose carefully!"
       ],
-      "prompt": "pick one thing for your bag!",
-      "gmNote": "Tutu votes for the snack, \"for emergencies\".",
+      "prompt": "Pick ONE thing for the team bag!",
+      "gmNote": "Tutu votes for the snack, \"for emergencies\". Let the kids decide together.",
       "options": [
         {
           "icon": "🪢",
@@ -314,7 +314,13 @@
           "value": "lantern"
         }
       ],
-      "next": "c1-shop"
+      "next": "c1-shop",
+      "hintsBy": "goldenTurtle",
+      "hints": [
+        "The bridge will be very foggy…",
+        "the old streets are full of hungry rats…",
+        "and the puppet theatre has deep, deep water."
+      ]
     },
     "c1-shop": {
       "type": "shop",
@@ -414,7 +420,37 @@
       "successText": [
         "You look carefully… and see little grey faces in the fog. They're giggling!"
       ],
-      "next": "c1-7"
+      "next": "c1-L"
+    },
+    "c1-L": {
+      "type": "itemMoment",
+      "chapter": 1,
+      "item": "lantern",
+      "title": "It's So Foggy!",
+      "readAloud": [
+        "The fog on the bridge is SO thick, you can't even see your own feet. Something giggles in the grey."
+      ],
+      "gmRead": "Who brought the lantern?",
+      "use": {
+        "text": [
+          "You hold up the lantern. Its warm light cuts through the fog like a knife through butter! One little fog sprite squeaks and melts away, and you spot a shiny coin on the planks."
+        ],
+        "next": "c1-7",
+        "effects": [
+          {
+            "weakenNextFight": 1
+          },
+          {
+            "coins": 1
+          }
+        ]
+      },
+      "without": {
+        "text": [
+          "Tutu leads the way by sniffing… *sniff sniff… BONK!* He walks right into a lamp post. \"I meant to do that.\""
+        ],
+        "next": "c1-7"
+      }
     },
     "c1-7": {
       "type": "fight",
@@ -595,10 +631,37 @@
       "mode": "group",
       "success": {
         "text": "Slow… steady… the motorbikes swish around you like fish around a rock. You made it!",
-        "next": "c2-6"
+        "next": "c2-S"
       },
       "fail": {
         "text": "You wobble and stop in the middle! A grandma on a scooter smiles, beeps once, and gives you a ride to the other side.",
+        "next": "c2-S"
+      }
+    },
+    "c2-S": {
+      "type": "itemMoment",
+      "chapter": 2,
+      "item": "snack",
+      "title": "Hungry Rats",
+      "readAloud": [
+        "*Beep beep!* You hear tiny horns coming down the alley… and little noses sniffing. *Sniff sniff sniff.* Somebody is HUNGRY."
+      ],
+      "gmRead": "Who brought the snack?",
+      "use": {
+        "text": [
+          "You toss the snack down the alley. The rats squeak and squabble over it, and one of them grabs it, beeps a happy thank-you, and scoots off home to eat it!"
+        ],
+        "next": "c2-6",
+        "effects": [
+          {
+            "weakenNextFight": 1
+          }
+        ]
+      },
+      "without": {
+        "text": [
+          "The rats sniff your bags… nothing yummy in there. Now they're grumpy!"
+        ],
         "next": "c2-6"
       }
     },
@@ -680,7 +743,34 @@
         "max": 10
       },
       "solveText": "Six! All here! Uncle Teu claps his wooden hands. *Clack clack!*",
-      "next": "c3-3"
+      "next": "c3-R"
+    },
+    "c3-R": {
+      "type": "itemMoment",
+      "chapter": 3,
+      "item": "rope",
+      "title": "The Drifting Boat",
+      "readAloud": [
+        "Oh no! A little puppet boat, with a tiny puppet fairy in it, is drifting away into the middle of the deep pool. \"Help! I can't swim, I'm made of wood!\""
+      ],
+      "gmRead": "Who brought the rope?",
+      "use": {
+        "text": [
+          "You throw the rope, the fairy catches it, and you pull her back to the side. *Heave, ho!* Uncle Teu is so grateful he gives you a cup of magic lotus tea for later."
+        ],
+        "next": "c3-3",
+        "effects": [
+          {
+            "potion": "choose"
+          }
+        ]
+      },
+      "without": {
+        "text": [
+          "Tutu jumps in and doggy-paddles out, pushing the boat back with his nose. It takes ages. When he gets out… *shake shake shake.* Everyone is soaked!"
+        ],
+        "next": "c3-3"
+      }
     },
     "c3-3": {
       "type": "magicWord",

@@ -17,8 +17,8 @@ for (const f of readdirSync(advDir).filter((f) => f.endsWith('.json'))) {
   walk(a, f);
   for (const id of Object.keys(a.stickers || {})) add(`art/sticker-${id}.webp`, `${f} sticker`);
 }
-for (const f of ['app.js', ...readdirSync(join(root, 'js')).map((f) => 'js/' + f)]) {
-  for (const m of readFileSync(join(root, f), 'utf8').matchAll(/['"`](art\/[\w-]+\.(?:webp|svg))['"`]/g)) add(m[1], f);
+for (const f of ['app.js', 'styles.css', ...readdirSync(join(root, 'js')).map((f) => 'js/' + f)]) {
+  for (const m of readFileSync(join(root, f), 'utf8').matchAll(/['"`(](art\/[\w-]+\.(?:webp|svg))['"`)]/g)) add(m[1], f);
 }
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
 const assets = new Set(JSON.parse(/const ASSETS = (\[[\s\S]*?\]);/.exec(sw)[1]));

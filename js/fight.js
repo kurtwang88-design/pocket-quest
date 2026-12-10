@@ -37,9 +37,32 @@ export function gearMod(h, key) {
   return { n: gearBonus(h, key), label: items.map((g) => g.icon).join('') };
 }
 
+// weakenNextFight (update-spec §1.9): drop the last non-boss monster for this party size.
+// If that would leave no monsters or only the boss, the boss (or the lone monster) starts with 1 damage.
+export function weakenRoster(roster, adv) {
+  const list = [...roster];
+  const isBoss = (t) => (adv.monsters[t] || {}).rank === 'boss';
+  let idx = -1;
+  for (let i = list.length - 1; i >= 0; i--) if (!isBoss(list[i])) { idx = i; break; }
+  if (idx >= 0) {
+    const left = list.filter((_, i) => i !== idx);
+    if (left.length && !left.every(isBoss)) return { roster: left, hurt: null };
+  }
+  const b = list.findIndex(isBoss);
+  return { roster: list, hurt: b >= 0 ? b : 0 };
+}
+
 export function startFight(run, adv, scene) {
   const size = String(run.party.length);
-  const roster = scene.roster[size] || scene.roster['1'];
+  let roster = scene.roster[size] || scene.roster['1'];
+  let hurt = null;
+  const weakened = (run.weaken || 0) > 0;
+  if (weakened) {
+    const w = weakenRoster(roster, adv);
+    roster = w.roster;
+    hurt = w.hurt;
+    run.weaken -= 1;
+  }
   const counts = {};
   roster.forEach((t) => (counts[t] = (counts[t] || 0) + 1));
   const seen = {};
@@ -50,7 +73,8 @@ export function startFight(run, adv, scene) {
       seen[type] = (seen[type] || 0) + 1;
       name += ' ' + seen[type];
     }
-    return { uid: 'm' + i, type, name, hp: def.health, max: def.health, gone: false, frozen: false, tripped: false, smokeUsed: false, smokeActive: false, lastTarget: null };
+    const hp = i === hurt ? Math.max(1, def.health - 1) : def.health;
+    return { uid: 'm' + i, type, name, hp, max: def.health, gone: false, frozen: false, tripped: false, smokeUsed: false, smokeActive: false, lastTarget: null };
   });
   run.fight = {
     sceneId: scene.id,
@@ -67,6 +91,7 @@ export function startFight(run, adv, scene) {
     attackQueue: [],
     used: { bigBark: false, goodBoy: false, shield: false },
     gaveUp: false,
+    weakened,
   };
 }
 
@@ -174,7 +199,6 @@ export function heroOptions(run, i) {
   if (sp.id === 'aim') ok = h.aim === 0;
   opts.push({ id: 'special', group: 'special', label: sp.name, word: sp.word, icon: sp.icon, enabled: ok });
   opts.push({ id: 'potion', group: 'item', label: `Potion (${h.potions})`, word: 'Potion', count: h.potions, img: 'art/icon-potion.webp', icon: '🧪', enabled: h.potions > 0 && anyHurt(run, f) });
-  if (h.item === 'snack' && h.dmg > 0) opts.push({ id: 'snack', group: 'item', label: 'Eat Snack', word: 'Snack', img: 'art/icon-snack.webp', icon: '🍪', enabled: true });
   if (h.skill && NEW_SKILLS[h.skill]) {
     const k = NEW_SKILLS[h.skill];
     let ok2 = !f.used['skill' + i];
@@ -262,11 +286,6 @@ export function chooseAction(run, adv, actionId) {
     f.phase = 'pickTarget';
     f.pending = { hero: i, action: 'potion', picks: [], need: 1, targetKind: 'friend' };
     return;
-  }
-  if (actionId === 'snack') {
-    h.item = null;
-    h.dmg = Math.max(0, h.dmg - 1);
-    note(f, { title: '🍪 Crunch!', tone: 'good', lines: [`${h.name} eats the snack. Yum! Healed 1 box.`] });
   }
 }
 
@@ -585,11 +604,7 @@ function applyMonsterHit(run, adv, m, heroIdx, lines) {
   const def = adv.monsters[m.type];
   const h = run.party[heroIdx];
   const sp = def.special && def.special.id;
-  if (sp === 'snackSnatch' && h.item === 'snack') {
-    h.item = null;
-    lines.push(`${m.name} grabs ${h.name}'s snack and eats it! "${def.special.text}"`);
-    return;
-  }
+  // (v4.2: the old snackSnatch special is gone; a monster never takes the team item.)
   h.dmg = Math.min(3, h.dmg + 1);
   lines.push(`${m.name} hits ${h.name}! ${h.name} is ${HEALTH_LABELS[h.dmg - 1]}.`);
   if (isKO(h)) {

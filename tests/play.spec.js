@@ -69,7 +69,7 @@ test('A2 · 2 heroes (Knight + Healer) · cliff route · real dice · bridge fai
   await setup(page);
   await newGame(page, { adv: A2, heroes: [{ cls: 'knight' }, { cls: 'healer', look: 2 }], diceMode: 'real' });
   const log = await autoplay(page, {
-    choices: { 'd1-3': 1 },
+    choices: { 'd1-2': 1, 'd1-3': 1 }, // snack: the rope moment would skip the bridge
     action: 'special',
     onStep: async (p, s) => {
       if (s.id === 'd2-2') await setDice(p, 1, 1);
@@ -111,7 +111,7 @@ test('closing mid-fight and reopening resumes exactly', async ({ page }) => {
 test('GM Magic works in a fight and in a test', async ({ page }) => {
   await setup(page);
   await newGame(page, { adv: A2, heroes: [{ cls: 'archer' }, { cls: 'wizard' }] });
-  await autoplay(page, { stopAt: 'd1-6', stopPhase: 'heroAction' });
+  await autoplay(page, { stopAt: 'd1-6', stopPhase: 'heroAction', choices: { 'd1-2': 2 } }); // lantern: keeps the bridge test
   await page.click('[data-act=openGM]', { force: true });
   await page.click('[data-act=gmTrip]', { force: true });
   await page.click('[data-act=gmTripPick]', { force: true });
@@ -125,12 +125,12 @@ test('GM Magic works in a fight and in a test', async ({ page }) => {
   await page.click('[data-act=fightAction][data-id^="atk:"]', { force: true });
   await page.locator('[data-act=target]').first().click({ force: true });
   await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '3'); // Archer 2 + GM 1 (a dagger adds to the result, not dice)
-  await autoplay(page, { stopAt: 'd2-2' });
+  await autoplay(page, { stopAt: 'd2-2', choices: { 'd1-2': 2 } });
   await page.click('[data-act=testStart]', { force: true });
   await page.click('[data-act=openGM]', { force: true });
   await page.click('[data-act=gmDie]', { force: true });
   await page.locator('[data-act=testStat]').first().click({ force: true });
-  await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '5'); // 1 base + Ranged 2 + Rope 1 + GM 1
+  await expect(page.locator('[data-act=roll]')).toHaveAttribute('data-n', '4'); // 1 base + Ranged 2 + GM 1 (v4.2: items add no dice)
 });
 
 test('GM can long-press to skip a scene', async ({ page }) => {

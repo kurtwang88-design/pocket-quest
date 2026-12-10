@@ -1,10 +1,12 @@
 // Shared app state, persistence and the action registry.
 import { loadState, saveState } from './store.js';
+import { migrate, SCHEMA } from './migrate.js';
 
-const DEFAULT_SETTINGS = { diceMode: 'app', gmNotesOpen: false, sound: false, textSize: 'm' };
+const DEFAULT_SETTINGS = { diceMode: 'app', gmNotesOpen: false, sound: false, textSize: 'm', catchUp: true };
 
 function init() {
-  const s = loadState() || {};
+  const raw = loadState();
+  const s = raw ? migrate(raw) : { schema: SCHEMA, campaigns: {}, facts: [] };
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   s.stickers = Array.isArray(s.stickers) ? s.stickers : [];
   s.completed = Array.isArray(s.completed) ? s.completed : [];

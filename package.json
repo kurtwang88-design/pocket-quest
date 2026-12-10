@@ -1,5 +1,6 @@
 {
   "name": "pocket-quest",
+  "version": "4.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +8,10 @@
     "serve": "node tools/serve.mjs",
     "precache": "node tools/update-precache.mjs",
     "art": "node tools/gen-art.mjs",
-    "test:unit": "node --test unit/"
+    "test:unit": "node --test unit/",
+    "release": "node tools/release.mjs",
+    "backup": "node tools/backup.mjs",
+    "credits": "node tools/make-credits.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

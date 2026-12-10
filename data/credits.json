@@ -1,0 +1,99 @@
+{
+  "images": [
+    {
+      "id": "bg-a3",
+      "name": "Hanoi lake background",
+      "title": "Hanoi - Turtle Tower (Tháp Rùa), Hoàn Kiếm Lake",
+      "author": "P. Hughes",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Turtle_Tower_(Th%C3%A1p_R%C3%B9a),_Ho%C3%A0n_Ki%E1%BA%BFm_Lake.jpg"
+    },
+    {
+      "id": "bg-a3",
+      "name": "Hanoi lake background",
+      "title": "Huc Bridge in Hanoi, Vietnam",
+      "author": "Jakub Hałun",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Huc_Bridge_in_Hanoi,_Vietnam,_20240204_1301_5726.jpg"
+    },
+    {
+      "id": "cover-a3",
+      "name": "Golden Turtle cover",
+      "title": "Hanoi - Turtle Tower (Tháp Rùa), Hoàn Kiếm Lake",
+      "author": "P. Hughes",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Turtle_Tower_(Th%C3%A1p_R%C3%B9a),_Ho%C3%A0n_Ki%E1%BA%BFm_Lake.jpg"
+    },
+    {
+      "id": "cover-a3",
+      "name": "Golden Turtle cover",
+      "title": "Huc Bridge in Hanoi, Vietnam",
+      "author": "Jakub Hałun",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Huc_Bridge_in_Hanoi,_Vietnam,_20240204_1301_5726.jpg"
+    },
+    {
+      "id": "fact-a3-bridge",
+      "name": "Red Bridge fact card",
+      "title": "Huc Bridge in Hanoi, Vietnam",
+      "author": "Jakub Hałun",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Huc_Bridge_in_Hanoi,_Vietnam,_20240204_1301_5726.jpg"
+    },
+    {
+      "id": "fact-a3-lake",
+      "name": "Sword Lake fact card",
+      "title": "Hanoi - Turtle Tower (Tháp Rùa), Hoàn Kiếm Lake",
+      "author": "P. Hughes",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Turtle_Tower_(Th%C3%A1p_R%C3%B9a),_Ho%C3%A0n_Ki%E1%BA%BFm_Lake.jpg"
+    },
+    {
+      "id": "fact-a3-puppets",
+      "name": "Water puppets fact card",
+      "title": "Thang Long Water Puppet Theatre",
+      "author": "Gryffindor",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Thang_Long_Water_Puppet_Theatre2.JPG"
+    },
+    {
+      "id": "fact-a3-streets",
+      "name": "Old streets fact card",
+      "title": "A typical street in the Hanoi old quarter",
+      "author": "shankar s.",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:A_typical_street_in_the_Hanoi_old_quarter_(31308428282).jpg"
+    },
+    {
+      "id": "fact-a3-temple",
+      "name": "Stone turtles fact card",
+      "title": "Temple of Literature, Hanoi",
+      "author": "katiebordner",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Literature,_Hanoi_(26246696021).jpg"
+    },
+    {
+      "id": "fact-a3-train",
+      "name": "Train Street fact card",
+      "title": "Hanoi Train Street",
+      "author": "Radek Kucharski",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(51955804948).jpg"
+    }
+  ],
+  "notes": [
+    "Game rules inspired by kids' tabletop role-playing games; all story text and art are original.",
+    "Art made with Recraft.",
+    "Built with Claude."
+  ]
+}

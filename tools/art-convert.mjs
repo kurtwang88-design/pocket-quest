@@ -18,7 +18,23 @@ const RULES = {
   esc: { w: 1200, h: 900, q: 80, max: 180_000, fit: 'cover' },
   cut: { w: 512, h: 512, q: 82, max: 70_000, fit: 'contain', alpha: true },
   icon: { w: 256, h: 256, q: 82, max: 25_000, fit: 'contain', alpha: true },
+  // overlays made on black: brightness becomes alpha (pq-v4.2 fx-fog; never background removal)
+  fx: { w: 400, h: 400, q: 80, max: 70_000, fit: 'cover', luma: true },
 };
+
+async function lumaToAlpha(input, rule) {
+  const { data, info } = await sharp(input).resize(rule.w, rule.h, { fit: 'cover' }).blur(1.2).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(info.width * info.height * 4);
+  for (let i = 0, j = 0; i < data.length; i += 3, j += 4) {
+    const l = Math.max(data[i], data[i + 1], data[i + 2]);
+    const a = Math.min(255, Math.round(l * 1.25));
+    // un-premultiply against black so the wisps keep their colour
+    const k = a ? 255 / a : 0;
+    out[j] = Math.min(255, Math.round(data[i] * k)); out[j + 1] = Math.min(255, Math.round(data[i + 1] * k)); out[j + 2] = Math.min(255, Math.round(data[i + 2] * k));
+    out[j + 3] = a;
+  }
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } });
+}
 
 // Strips that hold several pieces side by side: [id, [outIds...]] → split into equal columns, as icons.
 const STRIPS = { 'pz-a4-candies': ['pz-a4-lolly', 'pz-a4-choc', 'pz-a4-star'],
@@ -70,7 +86,7 @@ for (const group of Object.keys(RULES)) {
       continue;
     }
     const rule = RULES[group];
-    const img = rule.alpha ? await prepCut(input, rule) : sharp(input).resize(rule.w, rule.h, { fit: rule.fit, position: 'centre' });
+    const img = rule.luma ? await lumaToAlpha(input, rule) : rule.alpha ? await prepCut(input, rule) : sharp(input).resize(rule.w, rule.h, { fit: rule.fit, position: 'centre' });
     const r = await encode(img, rule, join(out, `${name}.webp`));
     report.push([name, r]);
   }

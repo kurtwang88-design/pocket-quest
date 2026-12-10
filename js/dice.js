@@ -10,6 +10,7 @@ function randUint32() {
 
 export function randInt(n) {
   if (n <= 1) return 0;
+  if (typeof globalThis.__pqRandom === 'function') return Math.floor(globalThis.__pqRandom() * n) % n; // seeded (balance sim)
   const limit = Math.floor(0x100000000 / n) * n;
   let x;
   do { x = randUint32(); } while (x >= limit);

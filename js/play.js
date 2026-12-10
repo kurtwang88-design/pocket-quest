@@ -37,6 +37,7 @@ export function goto(id) {
 
 function nextOf(sc) {
   if (sc.next) return sc.next;
+  if (sc.type === 'itemMoment') return (run().sub && run().sub.next) || sc.without.next;
   if (sc.options) return sc.options[0].next;
   if (sc.success) return sc.success.next;
   return null;
@@ -64,18 +65,15 @@ function applyEffects(effects = [], heroIdx = 0) {
       if (r.party.length === 1) { r.party[0].potions += 1; lines.push(`${r.party[0].name} gets a potion! 🧪`); }
       else r.sub.potionPick = true;
     }
-    if (e.loseItem === 'any') {
-      const carriers = r.party.filter((h) => h.item);
-      if (carriers.length) {
-        const h = carriers[Math.floor(Math.random() * carriers.length)];
-        const name = ITEMS[h.item] ? ITEMS[h.item].name : 'item';
-        h.item = null;
-        lines.push((e.text || 'Your [item] fell!').replace('[item]', name.toLowerCase()));
-      }
-    } else if (e.loseItem) {
-      const h = r.party[heroIdx];
-      if (h.item === e.loseItem) { h.item = null; if (e.text) lines.push(e.text); }
+    // loseItem: the team dropped its bag item while running (only if it is still unused).
+    if (e.loseItem && r.teamItem && !r.teamItemUsed && (e.loseItem === 'any' || e.loseItem === r.teamItem)) {
+      const name = ITEMS[r.teamItem] ? ITEMS[r.teamItem].name : 'item';
+      r.teamItemUsed = true;
+      r.teamItemLost = true;
+      lines.push((e.text || 'You dropped your [item]!').replace('[item]', name.toLowerCase()) + ` ${ITEMS[r.teamItem] ? ITEMS[r.teamItem].icon : ''}`);
     }
+    if (e.weakenNextFight) r.weaken = (r.weaken || 0) + e.weakenNextFight;
+    if (e.escapeHeadStart) r.headStart = (r.headStart || 0) + e.escapeHeadStart;
     if (e.allyJoin) joinAlly(e.allyJoin);
     if (e.buddy) {
       const b = (adv().buddyDefs || {})[e.buddy] || adv().buddy;
@@ -150,6 +148,79 @@ on('givePotion', (d) => {
   commit();
 });
 
+// ---------- team bag and item moments (update-spec §1.9) ----------
+
+function optionShown(o) {
+  const r = run();
+  if (o.requires && o.requires.teamItem) return r.teamItem === o.requires.teamItem && !r.teamItemUsed;
+  return true;
+}
+
+function teamBagText() {
+  const r = run();
+  const it = ITEMS[r.teamItem];
+  if (!it) return 'empty';
+  if (r.teamItemUsed) return `${r.teamItemLost ? 'dropped' : 'used'} (${it.name.toLowerCase()})`;
+  return `${it.name.toLowerCase()} ${it.icon}`;
+}
+
+function bagChip() {
+  const r = run();
+  const it = ITEMS[r.teamItem];
+  if (!it) return '';
+  return `<span class="bag-chip ${r.teamItemUsed ? 'used' : ''}" data-testid="bag-chip" aria-label="Team bag: ${esc(teamBagText())}">🎒<img class="ico" src="art/icon-${r.teamItem}.webp" alt="${it.name}">${r.teamItemUsed ? '<i class="stamp">used</i>' : ''}</span>`;
+}
+
+function hintsBlock(sc) {
+  if (!sc.hints || !sc.hints.length) return '';
+  const who = sc.hintsBy && (adv().speakers || {})[sc.hintsBy];
+  const text = sc.hints.map((t) => md(t)).join(' … ');
+  if (who) return `<p class="gm-read hints"><b>Hints:</b></p>${bubble(sc.hintsBy, sc.hints.join(' … '))}`;
+  return `<p class="gm-read hints"><b>GM read (hints):</b> ${text}</p>`;
+}
+
+function itemMomentView(sc) {
+  const r = run();
+  const sub = r.sub;
+  const it = ITEMS[sc.item] || { name: sc.item, icon: '🎒' };
+  const have = r.teamItem === sc.item && !r.teamItemUsed;
+  if (!sub.stage && have) {
+    // Kid screen: the item, big and glowing, and one big button.
+    return `<div class="play-wrap${adv().background ? ' has-bg' : ''}"${bgStyle()}>${topbar(sc.title)}${partyBar()}<main class="scene scene-itemMoment">
+      ${readAloud(sc.readAloud)}${says(sc.says)}${gmBlock(sc)}
+      <section class="item-kid" data-testid="item-kid"><div class="item-glow"><img src="art/icon-${sc.item}.webp" alt=""></div></section>
+      </main>${actionsBar(`<button class="btn big primary item-use" data-act="itemUse">Use the ${esc(it.name.toLowerCase())}! ${it.icon}</button>`)}</div>`;
+  }
+  if (sub.stage === 'used') {
+    return shell(sc, `<section class="item-used"><div class="item-glow small"><img src="art/icon-${sc.item}.webp" alt=""></div>
+      ${readAloud(sc.use.text)}${(sub.effectLines || []).map((t) => `<p class="effect-line">${md(t)}</p>`).join('')}</section>${potionPicker()}${gmBlock(sc)}`,
+      sub.potionPick ? '' : `<button class="btn big primary" data-act="itemNext">Next ▶</button>`);
+  }
+  // Nobody packed it (or it was already dropped): the fallback, read by the GM.
+  return shell(sc, `${readAloud(sc.readAloud)}${says(sc.says)}<p class="nobody" data-testid="nobody">(Nobody packed the ${esc(it.name.toLowerCase())})</p>
+    ${readAloud(sc.without.text)}${says(sc.without.says)}${gmBlock(sc)}`,
+    `<button class="btn big primary" data-act="itemNext">Next ▶</button>`);
+}
+
+on('itemUse', () => {
+  const sc = scene();
+  const r = run();
+  if (sc.type !== 'itemMoment' || r.teamItem !== sc.item || r.teamItemUsed) return;
+  r.teamItemUsed = true;
+  r.sub.stage = 'used';
+  r.sub.next = sc.use.next;
+  r.sub.effectLines = applyEffects(sc.use.effects || [], 0);
+  sfx.sparkle();
+  sparkle(`${(ITEMS[sc.item] || {}).icon || '✨'}`);
+  commit();
+});
+
+on('itemNext', () => {
+  const sc = scene();
+  const r = run();
+  goto(r.sub.stage === 'used' ? sc.use.next : sc.without.next);
+});
+
 // ---------- party bar ----------
 
 function partyBar() {
@@ -166,8 +237,8 @@ function partyBar() {
       <b class="chip-name">${esc(x.name)}</b><span class="chip-row"><img src="${x.art}" alt="">${boxes(x.dmg, TUTU_LABELS)}</span>
     </div>`).join('');
   const buddies = (r.buddies || []).map((b) => `<div class="chip buddy" aria-label="${esc(b.name)}"><b class="chip-name">${esc(b.name)}</b><span class="chip-row"><img src="${b.art}" alt=""></span></div>`).join('');
-  const G = r.grants;
-  const team = G && G.team.length ? `<span class="team-badges">${G.team.map((t) => (TEAM_SKILLS[t] || {}).icon || '').join('')}</span>` : '';
+  const G = grants(r);
+  const team = G.team.length ? `<span class="team-badges">${G.team.map((t) => (TEAM_SKILLS[t] || {}).icon || '').join('')}</span>` : '';
   const tutu = tutuOn ? `
     <button class="chip tutu" data-act="tutuCard" aria-label="Tutu card">
       <b class="chip-name">Tutu</b>
@@ -183,7 +254,7 @@ function topbar(title) {
   return `<header class="topbar">
     <button class="icon-btn" data-act="home" aria-label="Home">🏠</button>
     <div class="topbar-title">${esc(title || '')}</div>
-    <span class="purse" aria-label="${run().coins || 0} coins" data-testid="purse"><i class="coin"></i> ${run().coins || 0}</span>
+    <span class="purse" aria-label="${run().coins || 0} coins" data-testid="purse"><i class="coin"></i> ${run().coins || 0}</span>${bagChip()}
     <button class="icon-btn" data-act="openDice" aria-label="Dice roller">🎲</button>
     <button class="icon-btn gm-btn" data-act="openGM" aria-label="GM Magic">✨</button>
   </header>`;
@@ -351,15 +422,19 @@ const VIEWS = {
       const i = r.sub.hero || 0;
       prompt = `${r.party[i].name}, ${sc.prompt}`;
     }
-    const opts = sc.options.map((o, i) => {
+    const isItem = sc.store === 'item' || sc.store === 'teamItem';
+    const shown = sc.options.map((o, i) => [o, i]).filter(([o]) => optionShown(o));
+    const opts = shown.map(([o, i]) => {
       const cost = (o.cost && o.cost.coins) || 0;
       const short = cost - (r.coins || 0);
       return `<button class="kid-opt" data-act="choose" data-i="${i}" ${short > 0 ? 'disabled' : ''}>
-      <span class="kid-icon">${sc.store === 'item' && o.value ? `<img class="ico" src="art/icon-${o.value}.webp" alt="">` : ''}${o.icon}</span><span>${esc(o.label)}</span>${cost ? `<small class="cost">${short > 0 ? `Need ${short} more` : `${cost} 🪙`}</small>` : ''}</button>`;
+      <span class="kid-icon">${isItem && o.value ? `<img class="ico" src="art/icon-${o.value}.webp" alt="">` : ''}${o.icon}</span><span>${esc(o.label)}</span>${cost ? `<small class="cost">${short > 0 ? `Need ${short} more` : `${cost} 🪙`}</small>` : ''}</button>`;
     }).join('');
-    return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${gmBlock(sc)}
-      <section class="kid-zone"><h2 class="kid-prompt">${esc(prompt)}</h2><div class="kid-opts n${sc.options.length}">${opts}</div></section>`);
+    return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${hintsBlock(sc)}${gmBlock(sc)}
+      <section class="kid-zone"><h2 class="kid-prompt">${esc(prompt)}</h2><div class="kid-opts n${shown.length}">${opts}</div></section>`);
   },
+
+  itemMoment(sc) { return itemMomentView(sc); },
 
   test(sc) { return testView(sc); },
   puzzle(sc) { return puzzleView(sc); },
@@ -410,6 +485,16 @@ on('choose', (d) => {
   const sc = scene();
   const r = run();
   const o = sc.options[Number(d.i)];
+  if (!o || !optionShown(o)) return;
+  if (o.requires && o.requires.teamItem) { r.teamItemUsed = true; sparkle(`${ITEMS[r.teamItem].icon}`); }
+  if (sc.who === 'team' && sc.store === 'teamItem') {
+    r.teamItem = o.value;
+    r.teamItemUsed = false;
+    r.teamItemLost = false;
+    sfx.sparkle();
+    goto(o.next || sc.next);
+    return;
+  }
   if (o.cost && o.cost.coins) {
     if ((r.coins || 0) < o.cost.coins) return;
     r.coins -= o.cost.coins;
@@ -417,7 +502,7 @@ on('choose', (d) => {
   sfx.tap();
   if (sc.who === 'each') {
     const i = r.sub.hero || 0;
-    if (sc.store === 'item') r.party[i].item = o.value;
+    if (sc.store === 'flag' && o.value) r.flags[`${sc.flagPrefix || ''}${o.value}`] = true;
     if (i + 1 < r.party.length) { r.sub.hero = i + 1; commit(); return; }
     goto(sc.next);
     return;
@@ -463,11 +548,8 @@ function testPool(sc, i) {
     const b = CLASSES[h.cls].bonuses.find((x) => x.id === sk);
     if (b) parts.push({ label: `⭐ ${b.name}`, n: 1 });
   });
-  const items = [];
-  Object.entries(sc.items || {}).forEach(([id, it]) => {
-    if (h.item === id) { parts.push({ label: `${ITEMS[id].icon} ${it.label || ITEMS[id].name}`, n: 1 }); items.push(id); }
-  });
-  return { stat, parts, n: parts.reduce((a, p) => a + p.n, 0), items };
+  // v4.2: items no longer add dice to tests; they only matter at their item moment (§1.9).
+  return { stat, parts, n: parts.reduce((a, p) => a + p.n, 0) };
 }
 
 function testView(sc) {
@@ -516,14 +598,8 @@ function testRolled(values) {
   const i = sub.idx;
   const p = testPool(sc, i);
   const success = highest(values) >= sc.difficulty;
-  sub.results.push({ hero: i, dice: values, success, items: p.items });
-  const out = [];
-  // consume items that say so
-  p.items.forEach((id) => {
-    const it = sc.items[id];
-    if (it.consume && r.party[i].item === id) { r.party[i].item = null; if (it.consumeText) out.push(it.consumeText); }
-  });
-  sub.consumed = (sub.consumed || []).concat(out);
+  sub.results.push({ hero: i, dice: values, success });
+  sub.consumed = sub.consumed || [];
   if (sc.mode === 'each') {
     if (i + 1 < r.party.length) { sub.idx = i + 1; return; }
     const lines = [];
@@ -768,7 +844,7 @@ function fightView(sc) {
 
   switch (f.phase) {
     case 'intro':
-      body = `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${mons}${gmBlock(sc)}`;
+      body = `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${f.weakened ? '<p class="weak-note" data-testid="weakened">One less to fight, thanks to your item! ✨</p>' : ''}${mons}${gmBlock(sc)}`;
       footer = `<button class="btn big primary" data-act="fightBegin">⚔️ Start the fight!</button>`;
       break;
     case 'heroAction': {
@@ -998,7 +1074,8 @@ export function heroCardModal(i) {
     ${c.bonuses.map((b) => `<p><b>${b.name}:</b> ${b.desc}</p>`).join('')}
     ${gearList(h).length ? `<p><b>Gear:</b> ${gearList(h).map((g) => `${g.icon} ${g.name} (${g.desc})`).join(' · ')}</p>
 ` : ''}
-    <p><b>Bag:</b> 🧪 ${h.potions} potion${h.potions === 1 ? '' : 's'}${h.item ? ` · ${ITEMS[h.item].icon} ${ITEMS[h.item].name}: ${ITEMS[h.item].desc}` : ''}</p>
+    <p><b>Bag:</b> 🧪 ${h.potions} potion${h.potions === 1 ? '' : 's'}</p>
+    <p><b>Team bag:</b> ${teamBagText()}</p>
     <button class="btn big primary" data-act="closeModal">Close</button></div>`;
 }
 

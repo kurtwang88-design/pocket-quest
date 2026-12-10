@@ -1,7 +1,7 @@
 // Pocket Quest service worker: pre-cache every file, cache-first (PRD §11).
 // Bump CACHE_VERSION on every release. The ASSETS list is rewritten by
 // `npm run precache` (tools/update-precache.mjs); do not edit it by hand.
-const CACHE_VERSION = 'pq-v4.1';
+const CACHE_VERSION = 'pq-v4.2';
 
 // ASSETS-START
 const ASSETS = [
@@ -15,15 +15,18 @@ const ASSETS = [
   "./js/dice.js",
   "./js/fight.js",
   "./js/fx.js",
+  "./js/migrate.js",
   "./js/play.js",
   "./js/screens.js",
   "./js/store.js",
   "./js/ui.js",
+  "./js/version.js",
   "./data/adventures/christmas-eve.json",
   "./data/adventures/dragon-jewels.json",
   "./data/adventures/golden-turtle.json",
   "./data/adventures/index.json",
   "./data/adventures/tutu-moon-lantern.json",
+  "./data/credits.json",
   "./art/a1-bin.svg",
   "./art/a1-camp.svg",
   "./art/a1-cart.svg",
@@ -75,6 +78,7 @@ const ASSETS = [
   "./art/foot-dog.webp",
   "./art/foot-goblin.svg",
   "./art/foot-goblin.webp",
+  "./art/fx-fog.webp",
   "./art/gull.svg",
   "./art/gull.webp",
   "./art/hedgehog.svg",

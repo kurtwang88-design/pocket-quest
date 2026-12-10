@@ -91,9 +91,9 @@
         "stat": "melee"
       },
       "special": {
-        "id": "snackSnatch",
-        "name": "Snack Snatch",
-        "text": "Nom nom. Thank you!"
+        "id": "pinch",
+        "name": "Pinch!",
+        "text": "Ouch, grabby!"
       },
       "defeated": "The goblin drops its spoon and runs to hide behind a tree."
     },
@@ -147,14 +147,14 @@
     "c1-3": {
       "type": "choice",
       "chapter": 1,
-      "title": "Pack Your Bag",
-      "who": "each",
-      "store": "item",
+      "title": "Pack the Team Bag",
+      "who": "team",
+      "store": "teamItem",
       "readAloud": [
-        "Before you go, each hero can take one thing in their bag."
+        "Before you go, your team packs ONE thing. You can only use it once, so choose carefully!"
       ],
-      "prompt": "pick one thing for your bag!",
-      "gmNote": "Tutu suggests the snack \"for emergencies\", meaning for himself.",
+      "prompt": "Pick ONE thing for the team bag!",
+      "gmNote": "Tutu votes for the snack, \"for emergencies\", meaning for himself. Let the kids decide together.",
       "options": [
         {
           "icon": "🪢",
@@ -172,7 +172,13 @@
           "value": "lantern"
         }
       ],
-      "next": "c1-shop"
+      "next": "c1-shop",
+      "hintsBy": "tutu",
+      "hints": [
+        "The baker's rubbish bin has a very heavy lid…",
+        "goblins get grumpy when they're hungry…",
+        "and somebody in the woods might be scared of the dark."
+      ]
     },
     "c1-4": {
       "type": "story",
@@ -189,7 +195,34 @@
         }
       ],
       "gmNote": "Tutu's silly mistake #1.",
-      "next": "c1-5"
+      "next": "c1-4r"
+    },
+    "c1-4r": {
+      "type": "itemMoment",
+      "chapter": 1,
+      "item": "rope",
+      "title": "Stuck in the Bin",
+      "readAloud": [
+        "*CLANG!* The bin lid snaps shut, with Tutu's head inside! \"Mmmf! Help! It smells AMAZING in here, but help!\""
+      ],
+      "gmRead": "Who brought the rope?",
+      "use": {
+        "text": [
+          "You tie the rope to the lid handle and everybody pulls. *Heave… POP!* Tutu is free! He's so happy he sniffs extra hard… and finds the baker's dropped coins."
+        ],
+        "next": "c1-5",
+        "effects": [
+          {
+            "coins": 2
+          }
+        ]
+      },
+      "without": {
+        "text": [
+          "Everybody gently pulls Tutu's tail. *POP!* He's free, with a banana peel on his ear."
+        ],
+        "next": "c1-5"
+      }
     },
     "c1-5": {
       "type": "puzzle",
@@ -438,7 +471,29 @@
         "\"It's the Goblin King! He's saying: 'It's too DARK in the woods. I'm scared of the dark. That's why I took the Moon Lantern!'\"",
         "\"Ohhh. Also… I just saw a goblin hugging a squirrel. So goblins are NOT scared of squirrels. Forget I said that.\""
       ],
-      "next": "c2-3"
+      "next": "c2-2s"
+    },
+    "c2-2s": {
+      "type": "itemMoment",
+      "chapter": 2,
+      "item": "snack",
+      "title": "A Hungry King",
+      "readAloud": [
+        "From inside the big tent comes a loud *GRRRRUMBLE*. The Goblin King hasn't had any dinner."
+      ],
+      "gmRead": "Who brought the snack?",
+      "use": {
+        "text": [
+          "You roll your snack into the tent. *Munch, munch.* A little voice says: \"Yummy… you're NICE. Come in, come in!\" But two of his goblins jump up: \"NO! The lantern is OURS!\""
+        ],
+        "next": "c2-5s"
+      },
+      "without": {
+        "text": [
+          "The rumbling gets louder and grumpier."
+        ],
+        "next": "c2-3"
+      }
     },
     "c2-3": {
       "type": "choice",
@@ -481,13 +536,6 @@
       "skills": [
         "kindHeart"
       ],
-      "items": {
-        "snack": {
-          "label": "Offer your snack",
-          "consume": true,
-          "consumeText": "He eats your snack in one bite. Crumbs everywhere."
-        }
-      },
       "difficulty": 5,
       "mode": "group",
       "success": {
@@ -512,11 +560,6 @@
       "skills": [
         "sneaky"
       ],
-      "items": {
-        "lantern": {
-          "label": "You can see where to step"
-        }
-      },
       "difficulty": 5,
       "mode": "group",
       "success": {
@@ -613,6 +656,14 @@
           "icon": "🌙",
           "label": "No, find another way",
           "next": "c2-7b"
+        },
+        {
+          "icon": "🏮",
+          "label": "Give him our lantern!",
+          "requires": {
+            "teamItem": "lantern"
+          },
+          "next": "c2-7c"
         }
       ]
     },
@@ -646,6 +697,20 @@
         "That night, everybody in town had the sweetest dreams. Even the Goblin King."
       ],
       "gmNote": "Tomorrow, give the real Tutu a treat and ask her to tell him the story.",
+      "sticker": "moonHero"
+    },
+    "c2-7c": {
+      "type": "ending",
+      "chapter": 2,
+      "title": "Our Lantern",
+      "art": "art/a1-ending.svg",
+      "readAloud": [
+        "You hold out your lantern. The Goblin King's eyes go wide. \"For me? My very own light?\" He hugs it tight, and the dark woods don't look scary to him anymore. \"I'm sorry I took the Moon Lantern,\" he says, and helps you carry it back to the tall tower. The moon glows again.",
+        "Tutu keeps his star a little longer. As the sun comes up, he whispers: \"You are the best family a dog could have. I love you. And… can I have a biscuit tomorrow?\" Then Tutu says… \"Woof!\""
+      ],
+      "closing": [
+        "That night, everybody in town had the sweetest dreams. Even the Goblin King."
+      ],
       "sticker": "moonHero"
     },
     "c1-shop": {
