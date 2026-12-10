@@ -22,8 +22,8 @@ export const CLASSES = {
     icon: '🛡️',
     blurb: 'Strong and brave. Protects friends.',
     stats: { melee: 2, ranged: 0, magic: 0, armor: 2 },
-    attacks: [{ id: 'sword', name: 'Sword Swing', stat: 'melee', icon: '⚔️' }],
-    special: { id: 'swipe', name: 'Two-Monster Swipe', icon: '🌀', desc: 'Split your melee dice to attack two different monsters, 1 die each.' },
+    attacks: [{ id: 'sword', name: 'Sword Swing', word: 'Sword', stat: 'melee', icon: '⚔️' }],
+    special: { id: 'swipe', name: 'Two-Monster Swipe', word: 'Swipe', icon: '🌀', desc: 'Split your melee dice to attack two different monsters, 1 die each.' },
     bonuses: [
       { id: 'strong', name: 'Strong', desc: '+1 die on tests to lift, push, climb or row.' },
       { id: 'shieldBuddy', name: 'Shield Buddy', desc: 'Once per fight, when a friend is hit, the Knight takes that hit instead.' },
@@ -35,8 +35,8 @@ export const CLASSES = {
     icon: '🏹',
     blurb: 'Quick, sneaky and sharp-eyed.',
     stats: { melee: 0, ranged: 2, magic: 0, armor: 1 },
-    attacks: [{ id: 'arrow', name: 'Quick Arrow', stat: 'ranged', icon: '🏹' }],
-    special: { id: 'aim', name: 'Aim Carefully', icon: '🎯', desc: 'Skip your attack this turn. Your next attack gets +2 dice.' },
+    attacks: [{ id: 'arrow', name: 'Quick Arrow', word: 'Arrow', stat: 'ranged', icon: '🏹' }],
+    special: { id: 'aim', name: 'Aim Carefully', word: 'Aim', icon: '🎯', desc: 'Skip your attack this turn. Your next attack gets +2 dice.' },
     bonuses: [
       { id: 'sharpEyes', name: 'Sharp Eyes', desc: '+1 die on tests to look, find or spot.' },
       { id: 'sneaky', name: 'Sneaky', desc: '+1 die on sneaking tests.' },
@@ -49,10 +49,10 @@ export const CLASSES = {
     blurb: 'Kind and caring. Makes friends better.',
     stats: { melee: 1, ranged: 0, magic: 1, armor: 1 },
     attacks: [
-      { id: 'staff', name: 'Staff Bonk', stat: 'melee', icon: '🪄' },
-      { id: 'spark', name: 'Glow Spark', stat: 'magic', icon: '✨' },
+      { id: 'staff', name: 'Staff Bonk', word: 'Bonk', stat: 'melee', icon: '🪄' },
+      { id: 'spark', name: 'Glow Spark', word: 'Spark', stat: 'magic', icon: '✨' },
     ],
-    special: { id: 'heal', name: 'Healing Light', icon: '💖', desc: 'Heal one friend, yourself or Tutu fully. Also wakes a knocked-out friend.' },
+    special: { id: 'heal', name: 'Healing Light', word: 'Heal', icon: '💖', desc: 'Heal one friend, yourself or Tutu fully. Also wakes a knocked-out friend.' },
     bonuses: [
       { id: 'kindHeart', name: 'Kind Heart', desc: '+1 die on tests to talk to someone or make friends.' },
     ],
@@ -63,8 +63,8 @@ export const CLASSES = {
     icon: '🔮',
     blurb: 'Clever and full of magic.',
     stats: { melee: 0, ranged: 0, magic: 2, armor: 1 },
-    attacks: [{ id: 'star', name: 'Star Bolt', stat: 'magic', icon: '⭐' }],
-    special: { id: 'freeze', name: 'Sparkle Freeze', icon: '🧊', desc: 'Magic attack with +1 die. If it hits, no damage, but the monster is frozen and skips its next turn.' },
+    attacks: [{ id: 'star', name: 'Star Bolt', word: 'Star', stat: 'magic', icon: '⭐' }],
+    special: { id: 'freeze', name: 'Sparkle Freeze', word: 'Freeze', icon: '🧊', desc: 'Magic attack with +1 die. If it hits, no damage, but the monster is frozen and skips its next turn.' },
     bonuses: [
       { id: 'bookSmart', name: 'Book Smart', desc: '+1 die on tests about knowing things (magic, monsters, old places).' },
     ],
@@ -74,8 +74,24 @@ export const CLASSES = {
 
 export const CLASS_ORDER = ['knight', 'archer', 'healer', 'wizard'];
 
+// pq-v4 art upgrade: new 3D portraits are art/hero-<class>-<a|b>.webp; looks 1/2 map to a/b.
+// If a WebP is missing, app.js swaps in the old SVG (artFallback) so the app never shows a broken picture.
 export function heroArt(h) {
-  return `art/hero-${h.cls}-${h.look}.svg`;
+  const k = `${h.cls}-${h.look === 2 || h.look === '2' || h.look === 'b' ? 'b' : 'a'}`;
+  return `art/hero-${k}.webp`;
+}
+
+// Old SVG for a new WebP path, or '' when there is none (update-spec §7.6 step 8).
+export function artFallback(src) {
+  const m = /art\/([\w-]+)\.webp$/.exec(src || '');
+  if (!m) return '';
+  const id = m[1];
+  let h = /^hero-(\w+)-([ab])$/.exec(id);
+  if (h) return `art/hero-${h[1]}-${h[2] === 'a' ? 1 : 2}.svg`;
+  if (id.startsWith('tutu-')) return 'art/tutu-glow.svg';
+  if (id === 'cover-a1') return 'art/a1-garden.svg';
+  if (id === 'cover-a2') return 'art/a2-village.svg';
+  return `art/${id}.svg`;
 }
 
 export function newHero(cls, look, name) {
@@ -107,3 +123,25 @@ export function gearBonus(h, key) {
 export function heroArmor(h) { // armor dice to roll (gear never changes this)
   return CLASSES[h.cls].stats.armor;
 }
+
+// ---------- pq-v4: level-up skills (update-spec §1.3) ----------
+// Each is once per fight and shows as a fourth action button "✨ New skill".
+export const NEW_SKILLS = {
+  shiningShield: { cls: 'knight', name: 'Shining Shield', word: 'Shine', trilogy: 'Tail-Shield Stand', icon: '🌟', desc: "Until your next turn, monster hits do no damage to anyone." },
+  rainbowArrow: { cls: 'archer', name: 'Rainbow Arrow', word: 'Rainbow', trilogy: 'Two-Stone Throw', icon: '🌈', desc: 'Attack two different monsters, each with all your ranged dice.' },
+  bigHug: { cls: 'healer', name: 'Big Hug', word: 'Hug', trilogy: 'Healing Berries Hug', icon: '🤗', desc: 'Every hero and every friend heals 1.' },
+  giantStar: { cls: 'wizard', name: 'Giant Star', word: 'Boom', trilogy: 'Thunder Clap', icon: '🌠', desc: 'A magic attack that does 2 damage if it hits.' },
+};
+export const TEAM_SKILLS = {
+  dinoSmarts: { name: 'Dino Smarts', icon: '🦖', desc: '+1 die on every escape roll.' },
+  raptorDefence: { name: 'Raptor Defence', icon: '🪨', desc: '+1 attack die.' },
+};
+
+// Level-up state for the current run. Grants last until the adventure ends.
+export function grants(run) {
+  if (!run.grants) run.grants = { attackBonus: 0, attackDie: 0, team: [], labels: [] };
+  return run.grants;
+}
+
+// Shown totals are capped at 1–9 (update-spec §1.8).
+export const capTotal = (n) => Math.max(1, Math.min(9, n));

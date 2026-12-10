@@ -1,0 +1,368 @@
+{
+  "note": "One entry per asset (update-spec §7.6 step 2). Gate A entries are filled; Phase 1 bulk entries are added after Kurt approves Gate A. Prompts used are logged per asset in art/manifest.json.",
+  "promptRules": {
+    "character": "Stylised 3D animated feature-film character render, cute appealing cartoon proportions, very big expressive glossy eyes, smooth soft shading, warm bright lighting, friendly and never scary, no text, no watermark.",
+    "cutout": "Full body, centred, isolated on a plain light-grey background, soft contact shadow.",
+    "background": "Stylised 3D animated feature-film environment, warm cinematic light, soft depth of field, no characters, no text, calm low-detail area across the middle third (a text panel will sit there).",
+    "neverWord": "Tutu"
+  },
+  "assets": [
+    {
+      "id": "ref-tutu-sheet",
+      "group": "ref",
+      "phase": "gateA",
+      "aspect": "16:9",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "refs": [
+        "tutu-master",
+        "tutu-photo-front",
+        "tutu-photo-face"
+      ],
+      "target": "art-src/ref/ref-tutu-sheet.webp",
+      "budgetKB": null
+    },
+    {
+      "id": "ref-heroes-a",
+      "group": "ref",
+      "phase": "gateA",
+      "aspect": "16:9",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art-src/ref/ref-heroes-a.webp",
+      "budgetKB": null
+    },
+    {
+      "id": "ref-heroes-b",
+      "group": "ref",
+      "phase": "gateA",
+      "aspect": "16:9",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art-src/ref/ref-heroes-b.webp",
+      "budgetKB": null
+    },
+    {
+      "id": "ref-kim",
+      "group": "ref",
+      "phase": "gateA",
+      "aspect": "16:9",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art-src/ref/ref-kim.webp",
+      "budgetKB": null
+    },
+    {
+      "id": "ref-pip",
+      "group": "ref",
+      "phase": "gateA",
+      "aspect": "16:9",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art-src/ref/ref-pip.webp",
+      "budgetKB": null
+    },
+    {
+      "id": "ref-pepper",
+      "group": "ref",
+      "phase": "gateA",
+      "aspect": "16:9",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art-src/ref/ref-pepper.webp",
+      "budgetKB": null
+    },
+    {
+      "id": "bg-home",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/bg-home.webp",
+      "budgetKB": 250
+    },
+    {
+      "id": "bg-a1",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/bg-a1.webp",
+      "budgetKB": 250
+    },
+    {
+      "id": "bg-a2",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/bg-a2.webp",
+      "budgetKB": 250,
+      "realPlace": "Ha Long Bay limestone karsts and floating village",
+      "photoRefs": [],
+      "photoSearch": "Ha Long Bay limestone karsts and floating village"
+    },
+    {
+      "id": "bg-a3",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "refs": [],
+      "target": "art/bg-a3.webp",
+      "budgetKB": 250,
+      "photoRefs": [
+        "turtle-tower.jpg",
+        "huc-bridge.jpg"
+      ]
+    },
+    {
+      "id": "bg-a4",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/bg-a4.webp",
+      "budgetKB": 250
+    },
+    {
+      "id": "bg-a5",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/bg-a5.webp",
+      "budgetKB": 250
+    },
+    {
+      "id": "bg-dino",
+      "group": "bg",
+      "phase": "gateA",
+      "aspect": "9:16",
+      "cutout": false,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/bg-dino.webp",
+      "budgetKB": 250
+    },
+    {
+      "id": "mon-fogknight",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/mon-fogknight.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "mon-honkrat",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/mon-honkrat.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "pz-a4-candies",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/pz-a4-{lolly,choc,star}.webp",
+      "budgetKB": 25
+    },
+    {
+      "id": "fact-a3-lake",
+      "group": "fact",
+      "phase": "gateA",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "refs": [],
+      "target": "art/fact-a3-lake.webp",
+      "budgetKB": 180,
+      "photoRefs": [
+        "turtle-tower.jpg"
+      ]
+    },
+    {
+      "id": "hero-knight-a",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "nano_banana_2p1",
+      "refs": [
+        "ref-heroes-a"
+      ],
+      "target": "art/hero-knight-a.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "hero-wizard-a",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "nano_banana_2p1",
+      "refs": [
+        "ref-heroes-a"
+      ],
+      "target": "art/hero-wizard-a.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "tutu-brave",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "nano_banana_2p1",
+      "refs": [
+        "ref-tutu-sheet",
+        "tutu-master"
+      ],
+      "target": "art/tutu-brave.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "ally-kim",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "nano_banana_2p1",
+      "refs": [
+        "ref-kim"
+      ],
+      "target": "art/ally-kim.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "mon-fogsprite",
+      "group": "cut",
+      "phase": "gateA",
+      "aspect": "1:1",
+      "cutout": true,
+      "model": "recraftv4_1_raster",
+      "refs": [],
+      "target": "art/mon-fogsprite.webp",
+      "budgetKB": 70
+    },
+    {
+      "id": "fact-a3-bridge",
+      "group": "fact",
+      "phase": "phase1",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "realPlace": "The Huc bridge + Ngoc Son temple gate",
+      "photoRefs": [
+        "huc-bridge.jpg"
+      ],
+      "photoSearch": null,
+      "target": "art/fact-a3-bridge.webp",
+      "budgetKB": 180
+    },
+    {
+      "id": "fact-a3-streets",
+      "group": "fact",
+      "phase": "phase1",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "realPlace": "Hanoi Old Quarter street (Hang Ma / tube houses)",
+      "photoRefs": [
+        "old-quarter-street.jpg"
+      ],
+      "photoSearch": "Hanoi Old Quarter street (Hang Ma / tube houses)",
+      "target": "art/fact-a3-streets.webp",
+      "budgetKB": 180
+    },
+    {
+      "id": "fact-a3-puppets",
+      "group": "fact",
+      "phase": "phase1",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "realPlace": "Thang Long Water Puppet Theatre stage",
+      "photoRefs": [
+        "water-puppet-stage.jpg"
+      ],
+      "photoSearch": "Thang Long Water Puppet Theatre stage",
+      "target": "art/fact-a3-puppets.webp",
+      "budgetKB": 180
+    },
+    {
+      "id": "fact-a3-temple",
+      "group": "fact",
+      "phase": "phase1",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "realPlace": "Temple of Literature, stone turtle stelae",
+      "photoRefs": [
+        "temple-turtle-stelae.jpg",
+        "khue-van-cac.jpg"
+      ],
+      "photoSearch": "Temple of Literature, stone turtle stelae",
+      "target": "art/fact-a3-temple.webp",
+      "budgetKB": 180
+    },
+    {
+      "id": "fact-a3-train",
+      "group": "fact",
+      "phase": "phase1",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "realPlace": "Hanoi Train Street",
+      "photoRefs": [
+        "train-street.jpg"
+      ],
+      "photoSearch": "Hanoi Train Street",
+      "target": "art/fact-a3-train.webp",
+      "budgetKB": 180
+    },
+    {
+      "id": "cover-a3",
+      "group": "cover",
+      "phase": "phase1",
+      "aspect": "4:3",
+      "cutout": false,
+      "model": "nano_banana_2p1",
+      "realPlace": "Hoan Kiem Lake with Turtle Tower",
+      "photoRefs": [
+        "turtle-tower.jpg"
+      ],
+      "photoSearch": null,
+      "target": "art/cover-a3.webp",
+      "budgetKB": 180
+    }
+  ],
+  "realPlaceRule": "Art that shows a real place is made from a photo reference, never from a text prompt alone: find a freely licensed photo on Wikimedia Commons, save it to art-src/photo-ref/ (git-ignored, licence in CREDITS.md), upload it with request_upload_url, and run image_edit (nano_banana_2p1) with the photo first and a style image second, asking for a cartoon version that keeps the real shape. Kurt's rule, 2026-12-09."
+}

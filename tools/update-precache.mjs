@@ -9,7 +9,7 @@ const include = ['index.html', 'app.js', 'styles.css', 'manifest.webmanifest', '
 const files = [];
 function walk(p) {
   const s = statSync(p);
-  if (s.isDirectory()) readdirSync(p).sort().forEach((f) => { if (!f.startsWith('.')) walk(join(p, f)); });
+  if (s.isDirectory()) readdirSync(p).sort().forEach((f) => { if (!f.startsWith('.') && f !== 'manifest.json') walk(join(p, f)); });
   else files.push(relative(root, p).split('\\').join('/'));
 }
 include.forEach((f) => walk(join(root, f)));

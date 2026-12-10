@@ -1,0 +1,1242 @@
+{
+  "id": "golden-turtle",
+  "title": "Tutu and the Golden Turtle",
+  "start": "c1-1",
+  "background": "art/bg-a3.webp",
+  "allies": [
+    "tutu"
+  ],
+  "startCoinsPerHero": 5,
+  "speakers": {
+    "tutu": {
+      "name": "Tutu",
+      "art": "art/tutu-brave.webp"
+    },
+    "kim": {
+      "name": "Kim",
+      "art": "art/ally-kim.webp"
+    },
+    "goldenTurtle": {
+      "name": "Golden Turtle",
+      "art": "art/npc-goldenturtle.webp"
+    },
+    "auntieLan": {
+      "name": "Auntie Lan",
+      "art": "art/npc-auntielan.webp"
+    },
+    "grillLady": {
+      "name": "Grill Lady",
+      "art": "art/npc-grilllady.webp"
+    },
+    "teu": {
+      "name": "Uncle Teu",
+      "art": "art/npc-teu.webp"
+    },
+    "teaLady": {
+      "name": "Tea Lady",
+      "art": "art/npc-tealady.webp"
+    },
+    "banhMiMan": {
+      "name": "Bánh Mì Man",
+      "art": "art/npc-banhmi.webp"
+    },
+    "madameMist": {
+      "name": "Madame Mist",
+      "art": "art/npc-madamemist.webp"
+    }
+  },
+  "allyDefs": {
+    "kim": {
+      "name": "Kim",
+      "art": "art/ally-kim.webp",
+      "health": 3,
+      "stats": {
+        "melee": 2,
+        "armor": 1
+      },
+      "attack": {
+        "name": "Shell Bonk",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "shellShield",
+        "name": "Shell Shield"
+      },
+      "lines": [
+        "Shell power!",
+        "I'm small but I'm brave!",
+        "Did I do it right? I did it right!",
+        "Tutu, wait for me!"
+      ],
+      "hit": "Kim spins and bonks it with his shell!",
+      "miss": "Kim tucks into his shell by mistake. Oops!"
+    }
+  },
+  "rescue": {
+    "title": "Tutu to the rescue!",
+    "text": "Tutu licks every face, *slurp slurp slurp*, until everybody giggles and gets back up!"
+  },
+  "tutuLines": [
+    "\"I'm a city dog now. City dogs are BRAVE.\"",
+    "\"Woof! That's Hanoi for 'go away'!\"",
+    "\"Is that fog? It smells like wet socks.\"",
+    "\"Good job! Can I have a bánh mì for that?\"",
+    "\"My scary face is ON. *Grrr.*\"",
+    "\"Don't worry, I'm protecting you. From back here.\""
+  ],
+  "tutuHit": "Tutu grabs it by the sleeve and pulls!",
+  "tutuMiss": "Tutu gets distracted by a pigeon.",
+  "stickers": {
+    "a3s1": {
+      "name": "Bridge Hopper",
+      "emoji": "🌉",
+      "color": "#e8505b"
+    },
+    "a3s2": {
+      "name": "Street Explorer",
+      "emoji": "🛵",
+      "color": "#ff8a3d"
+    },
+    "a3s3": {
+      "name": "Puppet Pal",
+      "emoji": "🎭",
+      "color": "#7b6cf6"
+    },
+    "a3s4": {
+      "name": "Turtle's Friend",
+      "emoji": "🐢",
+      "color": "#4cb860"
+    },
+    "a3s5": {
+      "name": "Train Spotter",
+      "emoji": "🚂",
+      "color": "#3a9be0"
+    },
+    "a3s6": {
+      "name": "Sword Lake Hero",
+      "emoji": "🗡️",
+      "color": "#ffc93c"
+    }
+  },
+  "monsters": {
+    "fogSprite": {
+      "name": "Fog Sprite",
+      "art": "art/mon-fogsprite.webp",
+      "rank": "weak",
+      "health": 1,
+      "stats": {
+        "melee": 1,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Misty Poke",
+        "stat": "melee"
+      },
+      "defeated": "The little fog puff giggles and floats away."
+    },
+    "honkRat": {
+      "name": "Honk-Honk Rat",
+      "art": "art/mon-honkrat.webp",
+      "rank": "normal",
+      "health": 2,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Beep-Beep Bump",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "snackSnatch",
+        "name": "Snack Snatch",
+        "text": "Nom! Thank you!"
+      },
+      "defeated": "The rat beeps its horn and scoots off on its toy scooter."
+    },
+    "puppetDragon": {
+      "name": "Grumpy Puppet Dragon",
+      "art": "art/mon-puppetdragon.webp",
+      "rank": "normal",
+      "health": 2,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Water Squirt",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "pinch",
+        "name": "Pinch",
+        "text": "Splash! Slippery hands!"
+      },
+      "defeated": "The puppet dragon flops back into the water, smiling again."
+    },
+    "fogKnight": {
+      "name": "Fog Knight",
+      "art": "art/mon-fogknight.webp",
+      "rank": "champion",
+      "health": 3,
+      "armorFixed": 5,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 0
+      },
+      "attack": {
+        "name": "Foggy Sword",
+        "stat": "melee"
+      },
+      "defeated": "The Fog Knight melts into a tiny cloud and drifts away."
+    },
+    "madameMist": {
+      "name": "Madame Mist",
+      "art": "art/mon-madamemist.webp",
+      "rank": "boss",
+      "health": 5,
+      "armorFixed": 6,
+      "stats": {
+        "melee": 0,
+        "ranged": 0,
+        "magic": 3,
+        "armor": 0
+      },
+      "attack": {
+        "name": "Cold Fog Breath",
+        "stat": "magic"
+      },
+      "special": {
+        "id": "smokePuff",
+        "name": "Smoke Puff",
+        "text": "POOF! She hides in her fog!"
+      },
+      "defeated": "Stop! Stop! I give up… it's just SO noisy here!"
+    }
+  },
+  "scenes": {
+    "c1-1": {
+      "type": "story",
+      "chapter": 1,
+      "title": "Morning at Sword Lake",
+      "readAloud": [
+        "It is early morning in a big, busy city. Grannies are doing their morning stretches by a green lake. A man sells balloons shaped like stars and fish. In the middle of the lake, on a tiny island, stands an old stone tower.",
+        "Suddenly the water bubbles… *blub, blub, BLUB*… and up pops a HUGE golden turtle!"
+      ],
+      "says": [
+        {
+          "who": "goldenTurtle",
+          "text": "Oh dear, oh dear. Children, can you help an old turtle?"
+        }
+      ],
+      "gmNote": "Use a slow, kind, wobbly grandpa voice for the Golden Turtle.",
+      "fact": {
+        "title": "Sword Lake",
+        "text": [
+          "This lake is called Hoan Kiem. That means 'Lake of the Returned Sword'.",
+          "In an old story, a giant golden turtle lived here and kept a magic sword safe."
+        ],
+        "art": "art/fact-a3-lake.webp",
+        "size": "A real lake in the middle of Hanoi 💧"
+      },
+      "next": "c1-2"
+    },
+    "c1-2": {
+      "type": "talk",
+      "chapter": 1,
+      "title": "The Sword Is Gone",
+      "speaker": "goldenTurtle",
+      "readAloud": [
+        "The Golden Turtle looks very worried."
+      ],
+      "lines": [
+        "Long, long ago, I kept a magic sword safe at the bottom of this lake.",
+        "Its light keeps our lake sparkly and our city bright and colourful.",
+        "But last night, someone took it! And now… look.",
+        "*(the GM points around)* A grey fog is creeping over the water. Everything is getting grey and quiet.",
+        "I am too old and slow to chase the thief. But your dog looks fast. Here, little dog, eat this lotus seed."
+      ],
+      "next": "c1-3"
+    },
+    "c1-3": {
+      "type": "story",
+      "chapter": 1,
+      "title": "A Talking Dog",
+      "readAloud": [
+        "Tutu sniffs the lotus seed. *Gulp!* He licks his lips. Then he opens his mouth and says…"
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "Hello! WOW! I can TALK! First thing I want to say… where are the sausages?"
+        },
+        {
+          "who": "goldenTurtle",
+          "text": "He can talk until my sword comes home. Please, find it!"
+        }
+      ],
+      "gmNote": "Use a big, happy, slightly silly voice for Tutu. Let each hero say hello to him.",
+      "next": "c1-4"
+    },
+    "c1-4": {
+      "type": "choice",
+      "chapter": 1,
+      "title": "Pack Your Bag",
+      "who": "each",
+      "store": "item",
+      "readAloud": [
+        "Before you go, each hero can take one thing in their bag."
+      ],
+      "prompt": "pick one thing for your bag!",
+      "gmNote": "Tutu votes for the snack, \"for emergencies\".",
+      "options": [
+        {
+          "icon": "🪢",
+          "label": "Rope",
+          "value": "rope"
+        },
+        {
+          "icon": "🍪",
+          "label": "Snack",
+          "value": "snack"
+        },
+        {
+          "icon": "🏮",
+          "label": "Lantern",
+          "value": "lantern"
+        }
+      ],
+      "next": "c1-shop"
+    },
+    "c1-shop": {
+      "type": "shop",
+      "chapter": 1,
+      "title": "Auntie Lan's Stall",
+      "speaker": "auntieLan",
+      "says": [
+        {
+          "who": "auntieLan",
+          "text": "Good morning, little heroes! I carry my whole shop on one bamboo pole!"
+        },
+        {
+          "who": "auntieLan",
+          "text": "Two baskets: one for swords, one for shields. What do you need?"
+        }
+      ],
+      "gmNote": "Auntie Lan carries two baskets on a bamboo pole over her shoulder, like the street sellers you'll see in Hanoi.",
+      "stock": [
+        "dagger",
+        "club",
+        "vest",
+        "shield"
+      ],
+      "doneLabel": "Thank you, Auntie Lan!",
+      "next": "c1-5"
+    },
+    "c1-5": {
+      "type": "puzzle",
+      "chapter": 1,
+      "title": "The Red Bridge",
+      "gmRead": "To reach the tower, we cross the red bridge. The planks go red, yellow, red, yellow… Which plank comes next?",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "Which plank comes next?",
+        "sequence": [
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "square",
+            "color": "yellow"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "square",
+            "color": "yellow"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          }
+        ],
+        "options": [
+          {
+            "shape": "square",
+            "color": "yellow",
+            "label": "Yellow",
+            "correct": true
+          },
+          {
+            "shape": "triangle",
+            "color": "green",
+            "label": "Green"
+          },
+          {
+            "shape": "star",
+            "color": "blue",
+            "label": "Blue"
+          }
+        ],
+        "wrongText": "Wobble! That plank is loose. Try again!"
+      },
+      "solveText": "Hop, hop, hop! You're on the bridge!",
+      "fact": {
+        "title": "The Red Bridge",
+        "text": [
+          "This red wooden bridge is called The Huc. Its name is often translated as 'Morning Sunlight Bridge'.",
+          "It leads to a little temple on an island."
+        ],
+        "art": "art/fact-a3-bridge.webp"
+      },
+      "next": "c1-6"
+    },
+    "c1-6": {
+      "type": "magicWord",
+      "chapter": 1,
+      "title": "LOOK",
+      "readAloud": [
+        "Halfway across the bridge, the fog gets thicker. Tutu's nose twitches."
+      ],
+      "word": "LOOK",
+      "picture": "art/word-look.webp",
+      "successText": [
+        "You look carefully… and see little grey faces in the fog. They're giggling!"
+      ],
+      "next": "c1-7"
+    },
+    "c1-7": {
+      "type": "fight",
+      "chapter": 1,
+      "title": "Fog Sprites on the Bridge",
+      "readAloud": [
+        "Puffs of fog with tiny faces swirl around you. *Hee hee hee!* They poke your noses with cold misty fingers!"
+      ],
+      "roster": {
+        "1": [
+          "fogSprite",
+          "fogSprite"
+        ],
+        "2": [
+          "fogSprite",
+          "fogSprite",
+          "fogSprite"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "text": [
+          "The fog sprites float away. In the last wisp of fog you see a footprint… a big, pointy, purple boot."
+        ],
+        "says": [
+          {
+            "who": "tutu",
+            "text": "*Sniff.* That boot smells like… grumpy perfume. The thief went into the old streets!"
+          }
+        ],
+        "effects": [
+          {
+            "coins": 1
+          }
+        ],
+        "next": "c1-end"
+      }
+    },
+    "c1-end": {
+      "type": "chapterEnd",
+      "chapter": 1,
+      "title": "Chapter 1: The Turtle in the Lake",
+      "sticker": "a3s1",
+      "text": "Chapter 1 done! The Golden Turtle waves his flipper. 'Good luck, heroes!'",
+      "next": "c2-1"
+    },
+    "c2-1": {
+      "type": "story",
+      "chapter": 2,
+      "title": "The Old Streets",
+      "readAloud": [
+        "You follow the purple bootprints into a maze of narrow streets. Motorbikes go *beep beep!* There are shops everywhere, and every street sells something different: one sells shiny silver, one sells paper lanterns, one sells sweets.",
+        "Tutu lifts his nose high."
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "Leave it to me. I can smell the thief. This way!"
+        }
+      ],
+      "fact": {
+        "title": "Streets with Shop Names",
+        "text": [
+          "In Hanoi's Old Quarter, many streets are named after what they used to sell.",
+          "'Hàng' means goods: Hàng Bạc is Silver Street, Hàng Đường is Sugar Street, and Hàng Mã sells paper toys and decorations."
+        ],
+        "art": "art/fact-a3-streets.webp"
+      },
+      "next": "c2-2"
+    },
+    "c2-2": {
+      "type": "story",
+      "chapter": 2,
+      "title": "Grilled Pork Street",
+      "readAloud": [
+        "Tutu runs and runs, nose to the ground… and stops in front of a tiny stall where a lady is grilling little meatballs over charcoal. *Sizzle, sizzle.*",
+        "Tutu is drooling. 'Mmm. Wrong smell,' he says. 'But a GOOD smell.'"
+      ],
+      "says": [
+        {
+          "who": "grillLady",
+          "text": "Ha ha! Your dog has a good nose. The purple-boot lady went past here. She was holding her ears and saying 'Too noisy! Too noisy!'"
+        }
+      ],
+      "gmNote": "Tutu's silly mistake #1. The real dish is bún chả (grilled pork with noodles), a Hanoi favourite. You might eat it this week!",
+      "next": "c2-3"
+    },
+    "c2-3": {
+      "type": "puzzle",
+      "chapter": 2,
+      "title": "Which Street Sells What?",
+      "gmRead": "To find the right street, put each thing in front of its shop.",
+      "puzzle": {
+        "kind": "match",
+        "prompt": "Put each thing in front of its shop!",
+        "pieces": [
+          {
+            "id": "sweets",
+            "label": "Sweets",
+            "art": "art/pz-a3-sweets.webp",
+            "slot": "sugar"
+          },
+          {
+            "id": "lantern",
+            "label": "Paper lantern",
+            "art": "art/pz-a3-lantern.webp",
+            "slot": "paper"
+          },
+          {
+            "id": "ring",
+            "label": "Silver ring",
+            "art": "art/pz-a3-ring.webp",
+            "slot": "silver"
+          }
+        ],
+        "slots": [
+          {
+            "id": "sugar",
+            "label": "Sugar Street",
+            "shape": "circle"
+          },
+          {
+            "id": "paper",
+            "label": "Paper Street",
+            "shape": "square"
+          },
+          {
+            "id": "silver",
+            "label": "Silver Street",
+            "shape": "star"
+          }
+        ]
+      },
+      "solveText": "The silver-shop man points: 'The grumpy lady went that way, across the big road!'",
+      "effects": [
+        {
+          "coins": 1
+        }
+      ],
+      "next": "c2-4"
+    },
+    "c2-4": {
+      "type": "magicWord",
+      "chapter": 2,
+      "title": "STOP",
+      "readAloud": [
+        "Now you must cross a road FULL of motorbikes. *Beep! Beep! Vroom!*"
+      ],
+      "word": "STOP",
+      "picture": "art/word-stop.webp",
+      "successText": [
+        "Everyone stops at the edge and looks both ways. Good thinking!"
+      ],
+      "next": "c2-5"
+    },
+    "c2-5": {
+      "type": "test",
+      "chapter": 2,
+      "title": "Crossing the Motorbike River",
+      "testName": "Walk slowly and steadily",
+      "readAloud": [
+        "In Hanoi, you cross the road by walking slowly and steadily, so the motorbikes can go around you. Ready?"
+      ],
+      "statChoice": [
+        "ranged",
+        "melee"
+      ],
+      "statLabels": {
+        "ranged": "Walk slowly and steadily",
+        "melee": "Be calm and steady"
+      },
+      "skills": [
+        "sneaky"
+      ],
+      "difficulty": 4,
+      "mode": "group",
+      "success": {
+        "text": "Slow… steady… the motorbikes swish around you like fish around a rock. You made it!",
+        "next": "c2-6"
+      },
+      "fail": {
+        "text": "You wobble and stop in the middle! A grandma on a scooter smiles, beeps once, and gives you a ride to the other side.",
+        "next": "c2-6"
+      }
+    },
+    "c2-6": {
+      "type": "fight",
+      "chapter": 2,
+      "title": "The Honk-Honk Rats",
+      "readAloud": [
+        "On the other side, rats riding tiny toy scooters zoom out of an alley. *BEEP BEEP!* They want your snacks!"
+      ],
+      "roster": {
+        "1": [
+          "honkRat",
+          "fogSprite"
+        ],
+        "2": [
+          "honkRat",
+          "honkRat",
+          "fogSprite"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "text": [
+          "The rats zoom away. One drops a little paper ticket: 'WATER PUPPET SHOW, TONIGHT!' On the back, in purple ink: 'Finally, a QUIET place.'"
+        ],
+        "effects": [
+          {
+            "coins": 1
+          }
+        ],
+        "next": "c2-end"
+      }
+    },
+    "c2-end": {
+      "type": "chapterEnd",
+      "chapter": 2,
+      "title": "Chapter 2: The Thirty-Six Streets",
+      "sticker": "a3s2",
+      "text": "Chapter 2 done! Next stop: the Water Puppet Theatre.",
+      "next": "c3-1"
+    },
+    "c3-1": {
+      "type": "story",
+      "chapter": 3,
+      "title": "The Theatre on the Water",
+      "readAloud": [
+        "The theatre has a stage made of WATER! Red and gold puppets dance on top of the pool: fish, frogs, dragons, fairies. But tonight, the puppets look grumpy, and grey fog drifts over the water."
+      ],
+      "says": [
+        {
+          "who": "teu",
+          "text": "Welcome, welcome! I'm Uncle Teu. I open every show with a joke! But tonight a grumpy lady in a purple hat made all my puppet friends grumpy too!"
+        }
+      ],
+      "gmNote": "Uncle Teu is a cheerful wooden puppet with a big smile and a little tuft of hair, who pops up from the water. He is the real, famous jester puppet who opens Vietnamese water-puppet shows. Give him a cheeky, laughing voice.",
+      "fact": {
+        "title": "Water Puppets",
+        "text": [
+          "In a water puppet show, the puppeteers hide behind a bamboo screen, standing waist-deep in water!",
+          "They move the puppets with long poles under the water."
+        ],
+        "art": "art/fact-a3-puppets.webp"
+      },
+      "next": "c3-2"
+    },
+    "c3-2": {
+      "type": "puzzle",
+      "chapter": 3,
+      "title": "Count the Jumping Fish",
+      "gmRead": "Uncle Teu says: 'Help me count my puppet fish, so I know none are lost! How many fish are jumping?'",
+      "puzzle": {
+        "kind": "count",
+        "prompt": "How many fish are jumping?",
+        "emoji": "🐟",
+        "n": 6,
+        "max": 10
+      },
+      "solveText": "Six! All here! Uncle Teu claps his wooden hands. *Clack clack!*",
+      "next": "c3-3"
+    },
+    "c3-3": {
+      "type": "magicWord",
+      "chapter": 3,
+      "title": "SPLASH",
+      "readAloud": [
+        "Suddenly the water dragons rise up out of the pool, spraying water everywhere!"
+      ],
+      "word": "SPLASH",
+      "picture": "art/word-splash.webp",
+      "successText": [
+        "SPLASH! Everyone is soaked. Tutu shakes himself, *shake shake shake*, and now everyone is MORE soaked."
+      ],
+      "next": "c3-4"
+    },
+    "c3-4": {
+      "type": "fight",
+      "chapter": 3,
+      "title": "Grumpy Puppet Dragons",
+      "readAloud": [
+        "The grumpy puppet dragons squirt water at you! Uncle Teu shouts, 'Be gentle! They're only grumpy because of the fog!'"
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "It's WOOD. Wood is not food. …Can I bite it anyway?"
+        }
+      ],
+      "roster": {
+        "1": [
+          "puppetDragon",
+          "fogSprite"
+        ],
+        "2": [
+          "puppetDragon",
+          "puppetDragon",
+          "fogSprite"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "text": [
+          "The fog lifts from the pool and the puppet dragons start dancing happily again."
+        ],
+        "says": [
+          {
+            "who": "teu",
+            "text": "Thank you! The grumpy lady ran to the old school with the stone turtles. She said, 'Schools are QUIET!'"
+          }
+        ],
+        "effects": [
+          {
+            "coins": 2
+          }
+        ],
+        "next": "c3-merchant"
+      }
+    },
+    "c3-merchant": {
+      "type": "shop",
+      "chapter": 3,
+      "title": "The Lotus Tea Lady",
+      "speaker": "teaLady",
+      "says": [
+        {
+          "who": "teaLady",
+          "text": "Lotus tea, warm and sweet! One cup heals you right up. Three coins a cup."
+        }
+      ],
+      "stock": [
+        "potion"
+      ],
+      "doneLabel": "Bye, Tea Lady!",
+      "next": "c3-end"
+    },
+    "c3-end": {
+      "type": "chapterEnd",
+      "chapter": 3,
+      "title": "Chapter 3: The Water Puppet Show",
+      "sticker": "a3s3",
+      "text": "Chapter 3 done! Tomorrow, the old school with the stone turtles.",
+      "next": "c4-1"
+    },
+    "c4-1": {
+      "type": "story",
+      "chapter": 4,
+      "title": "The School of Stone Turtles",
+      "readAloud": [
+        "You arrive at a very old school with quiet gardens and ponds. In one courtyard, big stone turtles stand in rows, each carrying a tall stone tablet on its back.",
+        "Next to the biggest turtle, someone tiny is crying. It's a little golden turtle, no bigger than a teacup."
+      ],
+      "says": [
+        {
+          "who": "kim",
+          "text": "*Sniff.* Hello. I'm Kim. My grandpa is the Golden Turtle. I want to be a clever turtle like these ones and have my name on a stone… but I keep failing the Gatekeeper's quiz."
+        }
+      ],
+      "fact": {
+        "title": "The Temple of Literature",
+        "text": [
+          "This is Vietnam's very first university, almost 1,000 years old!",
+          "The stone turtles carry tablets with the names of students who passed the hardest exams."
+        ],
+        "art": "art/fact-a3-temple.webp"
+      },
+      "next": "c4-2"
+    },
+    "c4-2": {
+      "type": "talk",
+      "chapter": 4,
+      "title": "Kim Needs Help",
+      "speaker": "tutu",
+      "lines": [
+        "Don't cry, little turtle. We'll help you study!",
+        "I'm VERY good at studying. Watch. *(Tutu lies down on Kim's book.)*",
+        "…This is how I study. With my tummy.",
+        "Okay, okay. YOU help him. I'll guard the book."
+      ],
+      "gmNote": "Tutu's silly mistake #2. Ask the heroes how they could help Kim feel brave.",
+      "next": "c4-3"
+    },
+    "c4-3": {
+      "type": "magicWord",
+      "chapter": 4,
+      "title": "READ",
+      "readAloud": [
+        "Kim opens his little book. 'Can you help me read the most important word?'"
+      ],
+      "word": "READ",
+      "picture": "art/word-read.webp",
+      "successText": [
+        "Kim reads it with you: 'R… E… A… D!' He smiles for the first time."
+      ],
+      "next": "c4-4"
+    },
+    "c4-4": {
+      "type": "puzzle",
+      "chapter": 4,
+      "title": "The Gatekeeper's Quiz: Question 1",
+      "readAloud": [
+        "A stone gate with a wise old face opens its eyes. 'Answer my three questions, and the little turtle may pass.'"
+      ],
+      "gmRead": "First question: what has four legs and says woof?",
+      "puzzle": {
+        "kind": "pickOne",
+        "prompt": "What has four legs and says woof?",
+        "options": [
+          {
+            "emoji": "🐟",
+            "label": "Fish",
+            "reaction": "Blub! Fish don't have legs!"
+          },
+          {
+            "emoji": "🐦",
+            "label": "Bird",
+            "reaction": "Tweet! Birds have two legs."
+          },
+          {
+            "emoji": "🐶",
+            "label": "Dog",
+            "correct": true
+          },
+          {
+            "emoji": "🐢",
+            "label": "Turtle",
+            "reaction": "Kim giggles. 'I don't say woof!'"
+          }
+        ]
+      },
+      "solveText": "Tutu barks proudly. 'That's ME!'",
+      "next": "c4-5"
+    },
+    "c4-5": {
+      "type": "puzzle",
+      "chapter": 4,
+      "title": "Question 2",
+      "gmRead": "Second question: what comes next? Turtle, dragon, turtle, dragon, turtle…?",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "What comes next?",
+        "sequence": [
+          {
+            "shape": "circle",
+            "color": "green"
+          },
+          {
+            "shape": "triangle",
+            "color": "red"
+          },
+          {
+            "shape": "circle",
+            "color": "green"
+          },
+          {
+            "shape": "triangle",
+            "color": "red"
+          },
+          {
+            "shape": "circle",
+            "color": "green"
+          }
+        ],
+        "options": [
+          {
+            "shape": "triangle",
+            "color": "red",
+            "label": "Dragon",
+            "correct": true
+          },
+          {
+            "shape": "circle",
+            "color": "green",
+            "label": "Turtle"
+          },
+          {
+            "shape": "star",
+            "color": "yellow",
+            "label": "Yellow"
+          }
+        ]
+      },
+      "next": "c4-6"
+    },
+    "c4-6": {
+      "type": "puzzle",
+      "chapter": 4,
+      "title": "Question 3",
+      "gmRead": "Last question: how many stone turtles are in this row?",
+      "puzzle": {
+        "kind": "count",
+        "prompt": "How many stone turtles?",
+        "emoji": "🐢",
+        "n": 7,
+        "max": 10
+      },
+      "solveText": "The gate rumbles. 'Correct! The little turtle has passed!' A tiny stone tablet appears with KIM written on it.",
+      "next": "c4-7"
+    },
+    "c4-7": {
+      "type": "levelUp",
+      "chapter": 4,
+      "title": "Kim Joins the Team!",
+      "readAloud": [
+        "Kim jumps up and down, which for a turtle is very slow. 'You helped me! Now I'll help YOU. Grandpa's sword is my sword too. Let's find it together!'"
+      ],
+      "grants": [
+        {
+          "kind": "ally",
+          "ally": "kim"
+        }
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "A turtle on the team! Now we have a fast dog AND a slow turtle. Perfect."
+        }
+      ],
+      "gmNote": "From now on Kim fights alongside you. Once per fight, Kim can block a hit with his Shell Shield.",
+      "next": "c4-end",
+      "art": "art/lvl-a3.webp"
+    },
+    "c4-end": {
+      "type": "chapterEnd",
+      "chapter": 4,
+      "title": "Chapter 4: The Little Turtle at School",
+      "sticker": "a3s4",
+      "text": "Chapter 4 done! Kim is on the team. A puff of purple fog floats toward the train tracks…",
+      "next": "c5-1",
+      "effects": [
+        {
+          "coins": 1
+        }
+      ]
+    },
+    "c5-1": {
+      "type": "story",
+      "chapter": 5,
+      "title": "Houses by the Tracks",
+      "readAloud": [
+        "The fog leads you to a very special street: a railway track runs right between the houses! People sit on little stools drinking tea right next to the rails.",
+        "But tall knights made of grey fog are standing on the tracks."
+      ],
+      "says": [
+        {
+          "who": "kim",
+          "text": "Those are Fog Knights. Madame Mist made them to guard her hiding place!"
+        }
+      ],
+      "fact": {
+        "title": "Train Street",
+        "text": [
+          "In Hanoi there is a street where a real train squeezes between the houses, so close you could almost touch it.",
+          "People step back against the walls when it comes."
+        ],
+        "art": "art/fact-a3-train.webp"
+      },
+      "next": "c5-2"
+    },
+    "c5-2": {
+      "type": "magicWord",
+      "chapter": 5,
+      "title": "WAIT",
+      "readAloud": [
+        "*TOOT TOOT!* A train is coming! Everyone must step back."
+      ],
+      "word": "WAIT",
+      "picture": "art/word-wait.webp",
+      "successText": [
+        "You press yourselves against the wall. *Clackety-clack, clackety-clack…* the train rolls past and the driver waves at you!"
+      ],
+      "next": "c5-3"
+    },
+    "c5-3": {
+      "type": "story",
+      "chapter": 5,
+      "title": "A Very Long Dog",
+      "readAloud": [
+        "Tutu stares after the train with his mouth open."
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "That was the longest dog I have ever seen."
+        },
+        {
+          "who": "kim",
+          "text": "Tutu… that was a train."
+        },
+        {
+          "who": "tutu",
+          "text": "…A very long dog."
+        }
+      ],
+      "gmNote": "Tutu's silly mistake #3.",
+      "next": "c5-4"
+    },
+    "c5-4": {
+      "type": "fight",
+      "chapter": 5,
+      "title": "The Fog Knights",
+      "readAloud": [
+        "The Fog Knights raise their foggy swords. Their shields have a big number on them."
+      ],
+      "gmRead": "Look at the shield! You need that number or more to hit them.",
+      "roster": {
+        "1": [
+          "fogKnight",
+          "fogSprite"
+        ],
+        "2": [
+          "fogKnight",
+          "fogKnight",
+          "fogSprite"
+        ]
+      },
+      "allies": [
+        "tutu",
+        "kim"
+      ],
+      "victory": {
+        "text": [
+          "The last Fog Knight melts into a puff of cloud. Behind it, chalked on the wall in purple: 'Meet me at the tower tonight. Come QUIETLY.'"
+        ],
+        "effects": [
+          {
+            "coins": 2
+          }
+        ],
+        "next": "c5-merchant"
+      }
+    },
+    "c5-merchant": {
+      "type": "shop",
+      "chapter": 5,
+      "title": "The Bánh Mì Cart",
+      "speaker": "banhMiMan",
+      "says": [
+        {
+          "who": "banhMiMan",
+          "text": "Crunchy bánh mì and magic potions! A potion is three coins."
+        }
+      ],
+      "gmNote": "Bánh mì is a Vietnamese sandwich in crunchy bread; try one in Hanoi!",
+      "stock": [
+        "potion"
+      ],
+      "next": "c5-end"
+    },
+    "c5-end": {
+      "type": "chapterEnd",
+      "chapter": 5,
+      "title": "Chapter 5: Train Street",
+      "sticker": "a3s5",
+      "text": "Chapter 5 done! Tonight, the tower in the lake.",
+      "next": "c6-1"
+    },
+    "c6-1": {
+      "type": "story",
+      "chapter": 6,
+      "title": "Night at the Lake",
+      "readAloud": [
+        "At night the lake is dark and still. The little tower on its island glows. On top of the tower, on a cloud of fog, stands a lady in a tall purple hat, holding a shining sword."
+      ],
+      "says": [
+        {
+          "who": "madameMist",
+          "text": "Go AWAY! This city is too NOISY! Beep beep, honk honk, chatter chatter! With this sword, I'll make everything grey and quiet forever!"
+        }
+      ],
+      "gmNote": "Madame Mist has a cross, fussy voice, like an auntie who can't sleep, not a scary witch.",
+      "next": "c6-2"
+    },
+    "c6-2": {
+      "type": "puzzle",
+      "chapter": 6,
+      "title": "The Lantern Path",
+      "gmRead": "Lanterns float on the lake to make a path to the tower. Which lantern comes next? Red, red, yellow, red, red…?",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "Which lantern comes next?",
+        "sequence": [
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "star",
+            "color": "yellow"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          }
+        ],
+        "options": [
+          {
+            "shape": "star",
+            "color": "yellow",
+            "label": "Yellow",
+            "correct": true
+          },
+          {
+            "shape": "circle",
+            "color": "red",
+            "label": "Red"
+          },
+          {
+            "shape": "square",
+            "color": "blue",
+            "label": "Blue"
+          }
+        ],
+        "wrongText": "Splash! That lantern sinks. Try again!"
+      },
+      "solveText": "The lanterns light up one by one, making a glowing path across the water.",
+      "next": "c6-3"
+    },
+    "c6-3": {
+      "type": "magicWord",
+      "chapter": 6,
+      "title": "LIGHT",
+      "readAloud": [
+        "Madame Mist blows a huge cloud of fog. Everything goes dark!"
+      ],
+      "word": "LIGHT",
+      "picture": "art/word-light.webp",
+      "successText": [
+        "Every lantern on the lake glows brighter and pushes the fog back!"
+      ],
+      "next": "c6-4"
+    },
+    "c6-4": {
+      "type": "fight",
+      "chapter": 6,
+      "title": "Madame Mist",
+      "says": [
+        {
+          "who": "tutu",
+          "text": "Lady, I'm going to give you my quietest woof. …*woof.*"
+        }
+      ],
+      "roster": {
+        "1": [
+          "madameMist"
+        ],
+        "2": [
+          "madameMist",
+          "fogKnight",
+          "fogSprite"
+        ]
+      },
+      "allies": [
+        "tutu",
+        "kim"
+      ],
+      "giveUp": {
+        "type": "madameMist",
+        "atHp": 2,
+        "text": "Stop! Stop! I give up… it's just SO noisy here!"
+      },
+      "victory": {
+        "next": "c6-5"
+      }
+    },
+    "c6-5": {
+      "type": "choice",
+      "chapter": 6,
+      "title": "What Do You Give Madame Mist?",
+      "readAloud": [
+        "Madame Mist sits down on the tower and covers her ears. 'I just want a little quiet,' she sniffs."
+      ],
+      "gmRead": "How can we help her?",
+      "gmNote": "All three lead to the same ending; the GM reads one sentence about the chosen gift.",
+      "prompt": "How can we help her?",
+      "options": [
+        {
+          "icon": "🎧",
+          "label": "Give her fluffy earmuffs",
+          "next": "c6-6"
+        },
+        {
+          "icon": "🌙",
+          "label": "Teach her a quiet lullaby",
+          "next": "c6-6"
+        },
+        {
+          "icon": "🤗",
+          "label": "Tutu gives her a gentle cuddle",
+          "next": "c6-6"
+        }
+      ]
+    },
+    "c6-6": {
+      "type": "ending",
+      "chapter": 6,
+      "title": "The Rising Dragon",
+      "closing": [
+        "Madame Mist smiles for the first time. 'Oh… that's much better. Maybe the city isn't so bad. It's… lively.' She hands back the magic sword.",
+        "Kim carries the sword down, down, down into the lake, and the Golden Turtle rises up to take it. The whole lake starts to sparkle.",
+        "Then something amazing happens. Out of the sparkling water, a GOLDEN DRAGON rises up into the night sky, higher and higher, until it becomes a twinkle among the stars.",
+        "The Golden Turtle says: 'That is why this city was once called Thang Long, the city of the rising dragon.'",
+        "From now on, Madame Mist only makes a soft morning mist over the lake, just enough to look pretty.",
+        "Kim waves goodbye. Tutu yawns. 'The sword is home… so my talking is finished. Thank you for the best adventure. I love you all…' And then Tutu says… 'Woof!'"
+      ],
+      "sticker": "a3s6",
+      "gmNote": "Tomorrow morning, look for the mist on the real Hoan Kiem Lake, and wave at Turtle Tower."
+    }
+  }
+}

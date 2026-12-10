@@ -6,27 +6,27 @@
   "speakers": {
     "pip": {
       "name": "Pip",
-      "art": "art/pip.svg"
+      "art": "art/pip.webp"
     },
     "door": {
       "name": "The Talking Door",
-      "art": "art/door-face.svg"
+      "art": "art/door-face.webp"
     },
     "grubble": {
       "name": "Captain Grubble",
-      "art": "art/mon-grubble.svg"
+      "art": "art/mon-grubble.webp"
     },
     "mother": {
       "name": "Mother Dragon",
-      "art": "art/mother-dragon.svg"
+      "art": "art/mother-dragon.webp"
     },
     "gull": {
       "name": "Grandma Gull",
-      "art": "art/gull.svg"
+      "art": "art/gull.webp"
     },
     "turtle": {
       "name": "Mister Shellby",
-      "art": "art/turtle.svg"
+      "art": "art/turtle.webp"
     }
   },
   "tracker": [
@@ -78,7 +78,7 @@
   "monsters": {
     "crab": {
       "name": "Snappy Crab",
-      "art": "art/mon-crab.svg",
+      "art": "art/mon-crab.webp",
       "rank": "normal",
       "health": 2,
       "stats": {
@@ -100,7 +100,7 @@
     },
     "deckhand": {
       "name": "Goblin Deckhand",
-      "art": "art/mon-deckhand.svg",
+      "art": "art/mon-deckhand.webp",
       "rank": "weak",
       "health": 1,
       "stats": {
@@ -117,7 +117,7 @@
     },
     "grubble": {
       "name": "Captain Grubble",
-      "art": "art/mon-grubble.svg",
+      "art": "art/mon-grubble.webp",
       "rank": "boss",
       "health": 4,
       "stats": {
@@ -143,7 +143,6 @@
       "type": "talk",
       "chapter": 1,
       "title": "A Little Dragon Knocks",
-      "art": "art/a2-village.svg",
       "speaker": "pip",
       "readAloud": [
         "You live in a little fishing village beside a green, sparkly bay. One morning — *knock, knock, knock!* — you open the door. A baby dragon is standing there. He is small and blue, and he looks very worried."
@@ -275,7 +274,7 @@
         "The Sea Cave has a big stone door with a face on it. The face opens one eye. \"Nobody comes in,\" it rumbles, \"unless they read the magic word!\""
       ],
       "word": "OPEN",
-      "picture": "art/word-open.svg",
+      "picture": "art/word-open.webp",
       "successText": [
         "\"Correct!\" says the door. *Rumble, rumble…* It opens. \"Come in. And wipe your feet!\""
       ],
@@ -346,19 +345,19 @@
           {
             "id": "round",
             "label": "Round shell",
-            "art": "art/shell-round.svg",
+            "art": "art/shell-round.webp",
             "slot": "circle"
           },
           {
             "id": "tri",
             "label": "Triangle shell",
-            "art": "art/shell-triangle.svg",
+            "art": "art/shell-triangle.webp",
             "slot": "triangle"
           },
           {
             "id": "starfish",
             "label": "Starfish",
-            "art": "art/starfish.svg",
+            "art": "art/starfish.webp",
             "slot": "star"
           }
         ],
@@ -465,7 +464,7 @@
         "On the other side, there's a big basket on a rope. It goes up to a secret cave lake. A sign says: *Say the magic word to go up!*"
       ],
       "word": "UP",
-      "picture": "art/word-up.svg",
+      "picture": "art/word-up.webp",
       "successText": [
         "*Creak, creak* — the basket goes up, up, UP!"
       ],
@@ -586,5 +585,6 @@
       "next": "d2-4"
     }
   },
-  "startCoinsPerHero": 5
+  "startCoinsPerHero": 5,
+  "background": "art/bg-a2.webp"
 }

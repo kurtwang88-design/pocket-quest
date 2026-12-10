@@ -1,7 +1,7 @@
 // The play screen: party bar, scene engine (PRD §7.5), fight view, kid-mode puzzles.
 import { S, ui, ctx, on, commit, rerender, save, awardSticker } from './core.js';
-import { esc, md, die, diceRow, boxes, monsterBoxes, poolIcons, toast, sparkle, shake } from './ui.js';
-import { CLASSES, ITEMS, STATS, HEALTH_LABELS, TUTU_LABELS, GEAR, heroArt, hasBonus, gearList, heroArmor } from './classes.js';
+import { esc, md, die, diceRow, boxes, monsterBoxes, poolIcons, toast, sparkle, shake, medal } from './ui.js';
+import { CLASSES, ITEMS, STATS, HEALTH_LABELS, TUTU_LABELS, GEAR, heroArt, hasBonus, gearList, heroArmor, NEW_SKILLS, TEAM_SKILLS, grants, capTotal } from './classes.js';
 import { rollPool, highest } from './dice.js';
 import * as F from './fight.js';
 import { sfx, speak, canSpeak } from './fx.js';
@@ -22,6 +22,15 @@ export function goto(id) {
   r.fight = null;
   if (sc.type === 'fight') F.startFight(r, adv(), sc);
   if ((sc.type === 'chapterEnd' || sc.type === 'ending') && sc.sticker) awardSticker(sc.sticker);
+  if (sc.type === 'chapterEnd') F.longRest(r);
+  if (sc.type === 'levelUp' && !(r.levelsDone || []).includes(id)) applyGrants(sc, id);
+  if (sc.effects && !(r.effectsDone || []).includes(id)) { // scene-level join effects (allyJoin, buddy)
+    r.effectsDone = [...(r.effectsDone || []), id];
+    // join effects anywhere; coins/flags on screens that have no other place to pay them out
+    const all = ['chapterEnd', 'ending', 'levelUp', 'story', 'talk'].includes(sc.type);
+    const lines = applyEffects(sc.effects.filter((e) => all || e.allyJoin || e.buddy), 0);
+    r.sub.effectLines = lines;
+  }
   commit();
   window.scrollTo(0, 0);
 }
@@ -55,12 +64,77 @@ function applyEffects(effects = [], heroIdx = 0) {
       if (r.party.length === 1) { r.party[0].potions += 1; lines.push(`${r.party[0].name} gets a potion! 🧪`); }
       else r.sub.potionPick = true;
     }
-    if (e.loseItem) {
+    if (e.loseItem === 'any') {
+      const carriers = r.party.filter((h) => h.item);
+      if (carriers.length) {
+        const h = carriers[Math.floor(Math.random() * carriers.length)];
+        const name = ITEMS[h.item] ? ITEMS[h.item].name : 'item';
+        h.item = null;
+        lines.push((e.text || 'Your [item] fell!').replace('[item]', name.toLowerCase()));
+      }
+    } else if (e.loseItem) {
       const h = r.party[heroIdx];
       if (h.item === e.loseItem) { h.item = null; if (e.text) lines.push(e.text); }
     }
+    if (e.allyJoin) joinAlly(e.allyJoin);
+    if (e.buddy) {
+      const b = (adv().buddyDefs || {})[e.buddy] || adv().buddy;
+      if (b && !(r.buddies || []).some((x) => x.id === b.id)) r.buddies = [...(r.buddies || []), b];
+    }
   }
   return lines;
+}
+
+function joinAlly(id) {
+  const r = run();
+  if (id === 'tutu') { r.tutuJoined = true; return; }
+  const def = (adv().allyDefs || {})[id];
+  if (!def) return;
+  r.allies = r.allies || {};
+  if (!r.allies[id]) { r.allies[id] = { name: def.name, art: def.art, dmg: 0 }; toast(`${def.name} joins the team! 🎉`); }
+}
+
+// ---------- level up (update-spec §1.3) ----------
+
+function applyGrants(sc, id) {
+  const r = run();
+  const G = grants(r);
+  r.levelsDone = [...(r.levelsDone || []), id];
+  for (const g of sc.grants || []) {
+    if (g.kind === 'ally') joinAlly(g.ally);
+    if (g.kind === 'attackBonus') { G.attackBonus += g.value || 1; G.labels.push(g.label || `+${g.value || 1} to every attack`); }
+    if (g.kind === 'attackDie') { G.attackDie += g.value || 1; G.labels.push(g.label || '+1 attack die'); }
+    if (g.kind === 'skill') r.party.forEach((h) => { if (g.byClass && g.byClass[h.cls]) h.skill = g.byClass[h.cls]; });
+    if (g.kind === 'teamSkill' && !G.team.includes(g.skill)) G.team.push(g.skill);
+  }
+}
+
+function levelUpView(sc) {
+  const r = run();
+  const G = grants(r);
+  const cards = [];
+  for (const g of sc.grants || []) {
+    if (g.kind === 'ally') {
+      const d = (adv().allyDefs || {})[g.ally] || {};
+      cards.push(`<div class="lu-card"><img src="${d.art || ''}" alt=""><b>${esc(d.name || g.ally)} joins the team!</b><small>${esc(g.label || 'A new friend fights with you.')}</small></div>`);
+    }
+    if (g.kind === 'attackBonus') cards.push(`<div class="lu-card"><span class="lu-ic">✨</span><b>${esc(g.label || '+1 to every attack')}</b></div>`);
+    if (g.kind === 'attackDie') cards.push(`<div class="lu-card"><span class="lu-ic">🎲</span><b>${esc(g.label || '+1 attack die')}</b></div>`);
+    if (g.kind === 'teamSkill') { const t = TEAM_SKILLS[g.skill] || { name: g.skill, icon: '⭐', desc: '' }; cards.push(`<div class="lu-card"><span class="lu-ic">${t.icon}</span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></div>`); }
+    if (g.kind === 'skill') r.party.forEach((h) => {
+      const k = NEW_SKILLS[h.skill];
+      if (k) cards.push(`<div class="lu-card"><img src="${heroArt(h)}" alt=""><b>${esc(h.name)}: ${k.icon} ${esc(sc.trilogy ? k.trilogy : k.name)}</b><small>${esc(k.desc)}</small></div>`);
+    });
+  }
+  return `${topbar(sc.title || 'Level Up!')}<main class="celebrate levelup">
+    <div class="confetti">🎉</div>
+    <div class="lu-heroes">${r.party.map((h) => `<img class="glow" src="${heroArt(h)}" alt="">`).join('')}</div>
+    ${sc.art ? art(sc.art) : ''}
+    <h1>${esc(sc.title || 'Level Up!')}</h1>
+    ${readAloud(sc.readAloud)}${says(sc.says)}
+    <div class="lu-cards">${cards.join('')}</div>
+    ${gmBlock(sc)}
+  </main>${actionsBar(`<button class="btn big primary" data-act="next">🎉 Hooray!</button>`)}`;
 }
 
 function potionPicker() {
@@ -83,22 +157,26 @@ function partyBar() {
   const a = adv();
   const heroes = r.party.map((h, i) => `
     <button class="chip" data-act="heroCard" data-i="${i}" aria-label="${esc(h.name)} card">
-      <img src="${heroArt(h)}" alt="">
-      <span class="chip-body">
-        <b class="chip-name">${esc(h.name)}</b>
-        ${boxes(h.dmg, HEALTH_LABELS)}
-        <span class="chip-items">${h.potions ? `🧪${h.potions}` : ''}${h.item ? ITEMS[h.item].icon : ''}${gearList(h).map((g) => g.icon).join('')}${h.pinch ? '🤏' : ''}${h.aim ? '🎯' : ''}</span>
-      </span>
+      <b class="chip-name">${esc(h.name)}</b>
+      <span class="chip-row"><img src="${heroArt(h)}" alt="">${boxes(h.dmg, HEALTH_LABELS)}</span>
     </button>`).join('');
-  const tutu = (a.allies || []).includes('tutu') && r.sceneId !== a.start ? `
+  const tutuOn = a.tutuJoins ? r.tutuJoined : (a.allies || []).includes('tutu') && r.sceneId !== a.start;
+  const allies = Object.entries(r.allies || {}).map(([id, x]) => `
+    <div class="chip ally" aria-label="${esc(x.name)}">
+      <b class="chip-name">${esc(x.name)}</b><span class="chip-row"><img src="${x.art}" alt="">${boxes(x.dmg, TUTU_LABELS)}</span>
+    </div>`).join('');
+  const buddies = (r.buddies || []).map((b) => `<div class="chip buddy" aria-label="${esc(b.name)}"><b class="chip-name">${esc(b.name)}</b><span class="chip-row"><img src="${b.art}" alt=""></span></div>`).join('');
+  const G = r.grants;
+  const team = G && G.team.length ? `<span class="team-badges">${G.team.map((t) => (TEAM_SKILLS[t] || {}).icon || '').join('')}</span>` : '';
+  const tutu = tutuOn ? `
     <button class="chip tutu" data-act="tutuCard" aria-label="Tutu card">
-      <img src="art/tutu-glow.svg" alt="">
-      <span class="chip-body"><b class="chip-name">Tutu</b>${boxes(r.tutu.dmg, TUTU_LABELS)}</span>
+      <b class="chip-name">Tutu</b>
+      <span class="chip-row"><img src="${(a.speakers && a.speakers.tutu && a.speakers.tutu.art) || 'art/tutu-glow.svg'}" alt="">${boxes(r.tutu.dmg, TUTU_LABELS)}</span>
     </button>` : '';
   const tracker = a.tracker ? `<div class="tracker" aria-label="Jewel tracker">${a.tracker.map((t) =>
     `<span class="gem ${r.flags[t.id] ? 'on' : ''}" style="--c:${t.color}" title="${esc(t.label)}">${r.flags[t.id] ? t.icon : ''}</span>`).join('')}</div>` : '';
   const gm = r.gmBonus ? `<span class="gm-ready">✨+${r.gmBonus}</span>` : '';
-  return `<div class="party">${heroes}${tutu}${tracker}${gm}</div>`;
+  return `<div class="party">${heroes}${tutu}${allies}${buddies}${tracker}${team}${gm}</div>`;
 }
 
 function topbar(title) {
@@ -145,9 +223,44 @@ function actionsBar(html) {
   return `<div class="actions">${html}</div>`;
 }
 
-function shell(sc, body, footer = '') {
-  return `${topbar(sc.title)}${partyBar()}<main class="scene scene-${sc.type}">${body}</main>${footer ? actionsBar(footer) : ''}`;
+function bgStyle() {
+  const bg = adv().background;
+  return bg ? ` style="--scene-bg:url('${bg}')"` : '';
 }
+
+function shell(sc, body, footer = '') {
+  const withBg = adv().background ? ' has-bg' : '';
+  return `<div class="play-wrap${withBg}"${bgStyle()}>${topbar(sc.title)}${partyBar()}<main class="scene scene-${sc.type}">${body}</main>${footer ? actionsBar(footer) : ''}</div>`;
+}
+
+// ---------- fact cards (update-spec §1.5) ----------
+
+function factBtn(sc) {
+  return sc.fact ? `<button class="btn big fact-btn" data-act="openFact">⭐ Fact!</button>` : '';
+}
+
+export function factModal(given) {
+  const f = given || scene().fact;
+  if (!f) return '';
+  return `<div class="fact-card" data-testid="fact-card">
+    <div class="fact-pic"><img src="${f.art}" alt=""></div>
+    <h2 class="fact-name">${esc(f.title)}</h2>
+    ${f.size ? `<div class="size-chip"><span class="kid-sil" aria-hidden="true">🧒</span>${esc(f.size)}</div>` : ''}
+    <div class="fact-text">${f.text.map((t) => `<p>${md(t)}</p>`).join('')}</div>
+    <button class="btn big primary wow" data-act="factWow">Wow! ⭐</button>
+  </div>`;
+}
+
+on('openFact', () => {
+  const f = scene().fact;
+  if (!f) return;
+  S.facts = Array.isArray(S.facts) ? S.facts : [];
+  if (!S.facts.some((x) => x.title === f.title)) S.facts.push({ ...f, adventure: adv().title });
+  ui.modal = { type: 'fact' };
+  sfx.sparkle();
+  commit();
+});
+on('factWow', () => { ui.modal = null; rerender(); });
 
 // ---------- roll widget ----------
 
@@ -219,7 +332,7 @@ export function playView() {
 const VIEWS = {
   story(sc) {
     return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${readAloud(sc.readAloud2)}${gmBlock(sc)}`,
-      `<button class="btn big primary" data-act="next">Next ▶</button>`);
+      `${factBtn(sc)}<button class="btn big primary" data-act="next">Next ▶</button>`);
   },
 
   talk(sc) {
@@ -228,7 +341,7 @@ const VIEWS = {
     const more = shown < sc.lines.length;
     return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}<div class="bubbles">${lines}</div>${gmBlock(sc)}`,
       more ? `<button class="btn big primary" data-act="talkLine">💬 ${shown === 0 ? `${esc(speakerName(sc.speaker))} says…` : 'Next line'} (${shown + 1}/${sc.lines.length})</button>`
-        : `<button class="btn big primary" data-act="next">Next ▶</button>`);
+        : `${factBtn(sc)}<button class="btn big primary" data-act="next">Next ▶</button>`);
   },
 
   choice(sc) {
@@ -238,8 +351,12 @@ const VIEWS = {
       const i = r.sub.hero || 0;
       prompt = `${r.party[i].name}, ${sc.prompt}`;
     }
-    const opts = sc.options.map((o, i) => `<button class="kid-opt" data-act="choose" data-i="${i}">
-      <span class="kid-icon">${o.icon}</span><span>${esc(o.label)}</span></button>`).join('');
+    const opts = sc.options.map((o, i) => {
+      const cost = (o.cost && o.cost.coins) || 0;
+      const short = cost - (r.coins || 0);
+      return `<button class="kid-opt" data-act="choose" data-i="${i}" ${short > 0 ? 'disabled' : ''}>
+      <span class="kid-icon">${sc.store === 'item' && o.value ? `<img class="ico" src="art/icon-${o.value}.webp" alt="">` : ''}${o.icon}</span><span>${esc(o.label)}</span>${cost ? `<small class="cost">${short > 0 ? `Need ${short} more` : `${cost} 🪙`}</small>` : ''}</button>`;
+    }).join('');
     return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${gmBlock(sc)}
       <section class="kid-zone"><h2 class="kid-prompt">${esc(prompt)}</h2><div class="kid-opts n${sc.options.length}">${opts}</div></section>`);
   },
@@ -248,15 +365,16 @@ const VIEWS = {
   puzzle(sc) { return puzzleView(sc); },
   magicWord(sc) { return magicView(sc); },
   fight(sc) { return fightView(sc); },
+  levelUp(sc) { return levelUpView(sc); },
   shop(sc) { return shopView(sc); },
 
   chapterEnd(sc) {
     const st = adv().stickers[sc.sticker];
     return `${topbar(sc.title)}<main class="celebrate">
       <div class="confetti">🎉</div>
-      ${st ? `<div class="medal" style="--c:${st.color}"><span>${st.emoji}</span></div><div class="medal-name">Sticker: ${esc(st.name)}</div>` : ''}
+      ${st ? `${medal(st, sc.sticker)}<div class="medal-name">Sticker: ${esc(st.name)}</div>` : ''}
       <h1>${md(sc.text)}</h1>
-      <p class="rest-note">Short rest: everybody feels a little better.</p>
+      <p class="rest-note">Everyone rests. Full health! ❤️❤️❤️</p>
       ${gmBlock(sc)}
     </main>${actionsBar(`<button class="btn big" data-act="stopHere">🌙 Stop here for today</button><button class="btn big primary" data-act="next">Keep playing ▶</button>`)}`;
   },
@@ -267,7 +385,7 @@ const VIEWS = {
       const mine = r.stickers.map((id) => adv().stickers[id]).filter(Boolean);
       return `${topbar('The End')}<main class="celebrate">
         <div class="confetti">🏆</div><h1>The End!</h1><p>Stickers from this adventure:</p>
-        <div class="sticker-grid">${mine.map((s) => `<div class="sticker"><div class="medal small" style="--c:${s.color}"><span>${s.emoji}</span></div><span>${esc(s.name)}</span></div>`).join('')}</div>
+        <div class="sticker-grid">${r.stickers.map((id) => [id, adv().stickers[id]]).filter(([, s]) => s).map(([id, s]) => `<div class="sticker">${medal(s, id, 'small')}<span>${esc(s.name)}</span></div>`).join('')}</div>
       </main>${actionsBar(`<button class="btn big primary" data-act="finish">🏠 Back to Home</button>`)}`;
     }
     return shell(sc, `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${readAloud(sc.closing)}${gmBlock(sc)}`,
@@ -292,6 +410,10 @@ on('choose', (d) => {
   const sc = scene();
   const r = run();
   const o = sc.options[Number(d.i)];
+  if (o.cost && o.cost.coins) {
+    if ((r.coins || 0) < o.cost.coins) return;
+    r.coins -= o.cost.coins;
+  }
   sfx.tap();
   if (sc.who === 'each') {
     const i = r.sub.hero || 0;
@@ -460,8 +582,8 @@ function puzzleView(sc) {
     const st = sc.sticker && adv().stickers[sc.sticker];
     const bonus = sc.bonus && !sub.bonusOffered ? `<button class="btn big bonus" data-act="bonus">⭐ Bonus puzzle?</button>` : '';
     return shell(sc, `<div class="solved"><div class="confetti">🌟</div>${(sub.outcome || []).map((t) => `<p>${md(t)}</p>`).join('')}
-      ${st ? `<div class="medal small" style="--c:${st.color}"><span>${st.emoji}</span></div><div class="medal-name">Sticker: ${esc(st.name)}</div>` : ''}</div>${potionPicker()}${gmBlock(sc)}`,
-      sub.potionPick ? '' : `${bonus}<button class="btn big primary" data-act="next">Next ▶</button>`);
+      ${st ? `${medal(st, sc.sticker || sc.success && sc.success.sticker, 'small')}<div class="medal-name">Sticker: ${esc(st.name)}</div>` : ''}</div>${potionPicker()}${gmBlock(sc)}`,
+      sub.potionPick ? '' : `${bonus}${factBtn(sc)}<button class="btn big primary" data-act="next">Next ▶</button>`);
   }
   // kid mode
   let body = '';
@@ -563,7 +685,7 @@ function magicView(sc) {
   if (stage === 'done') {
     const st = sc.sticker && adv().stickers[sc.sticker];
     return shell(sc, `${art(sc.art)}${readAloud(sc.successText)}
-      ${st ? `<div class="solved"><div class="medal small" style="--c:${st.color}"><span>${st.emoji}</span></div><div class="medal-name">Sticker: ${esc(st.name)}</div></div>` : ''}${gmBlock(sc)}`,
+      ${st ? `<div class="solved">${medal(st, sc.sticker || sc.success && sc.success.sticker, 'small')}<div class="medal-name">Sticker: ${esc(st.name)}</div></div>` : ''}${gmBlock(sc)}`,
       `<button class="btn big primary" data-act="next">Next ▶</button>`);
   }
   const letters = sc.word.split('').map((c, i) => `<span class="letter" data-li="${i}">${esc(c)}</span>`).join('');
@@ -602,18 +724,36 @@ on('magicRead', () => {
 // ---------- fight view ----------
 
 function monsterCards(f, selectable) {
-  return `<div class="monsters n${f.monsters.length}">${f.monsters.map((m) => {
+  // Fight A (Gate B): every monster in the arena at once, big cut-outs with hearts and a shield badge.
+  return `<div class="arena monsters n${f.monsters.length}">${f.monsters.map((m) => {
     const def = adv().monsters[m.type];
     const status = [m.frozen ? '🧊' : '', m.tripped ? '💫' : '', m.smokeActive ? '💨' : ''].join('');
     const can = selectable && !m.gone && !(f.pending.picks || []).includes(m.uid);
-    return `<${can ? 'button' : 'div'} class="mon ${m.gone ? 'gone' : ''} ${can ? 'target' : ''}" ${can ? `data-act="target" data-id="${m.uid}"` : ''}>
+    const leaning = f.phase === 'monsterRoll' && f.pending && f.pending.uid === m.uid;
+    return `<${can ? 'button' : 'div'} class="mon ${m.gone ? 'gone' : ''} ${can ? 'target' : ''} ${leaning ? 'lean' : ''}" ${can ? `data-act="target" data-id="${m.uid}"` : ''}>
       <img src="${def.art}" alt="">
-      <b>${esc(m.name)}</b>
-      ${m.gone ? '<span class="ran">Ran away! 🏃</span>' : monsterBoxes(m.hp, m.max)}
-      <span class="mon-pools">${poolIcons(def.stats)}</span>
+      <span class="mon-tag">${m.gone ? '<span class="ran">Ran away! 🏃</span>' : monsterBoxes(m.hp, m.max)}${def.armorFixed ? `<span class="shield-badge" title="Armor ${def.armorFixed}">${def.armorFixed}</span>` : ''}</span>
+      <b class="mon-name">${esc(m.name)}</b>
+      ${def.armorFixed ? '' : `<span class="mon-pools">${poolIcons(def.stats)}</span>`}
       ${status ? `<span class="status">${status}</span>` : ''}
     </${can ? 'button' : 'div'}>`;
   }).join('')}</div>`;
+}
+
+function banner(h, text, cls = '') {
+  return `<h2 class="turn-banner ${cls}">${h ? `<img src="${heroArt(h)}" alt="">` : ''}${text}</h2>`;
+}
+
+// The thumb zone: whose turn, then 3–4 big picture tiles (§8.1.4).
+function fightTiles(opts) {
+  return `<div class="tiles n${opts.length}">${opts.map((o) => `<button class="tile act-btn ${o.group}" data-act="fightAction" data-id="${o.id}" ${o.enabled ? '' : 'disabled'} aria-label="${esc(o.label)}">
+    <span class="tile-ic">${o.img ? `<img class="ico" src="${o.img}" alt="">` : ''}${o.icon}</span>
+    <span class="tile-word">${esc(o.word || o.label)}${o.count > 1 ? ` <small>×${o.count}</small>` : ''}</span>
+    <small class="tile-sub">${o.group === 'new' ? '✨ New skill' : esc(o.label)}</small></button>`).join('')}</div>`;
+}
+
+function sheet(inner, cls = '') {
+  return `<div class="dice-sheet ${cls}"><div class="grab"></div>${inner}</div>`;
 }
 
 function fightView(sc) {
@@ -628,39 +768,43 @@ function fightView(sc) {
 
   switch (f.phase) {
     case 'intro':
-      body = `${art(sc.art)}${readAloud(sc.readAloud)}${mons}${gmBlock(sc)}`;
+      body = `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${mons}${gmBlock(sc)}`;
       footer = `<button class="btn big primary" data-act="fightBegin">⚔️ Start the fight!</button>`;
       break;
     case 'heroAction': {
       const h = r.party[p.hero];
-      const opts = F.heroOptions(r, p.hero);
-      body = `${mons}<h2 class="turn-banner"><img src="${heroArt(h)}" alt="">${esc(h.name)}'s turn!</h2>
-        <div class="action-grid">${opts.map((o) => `<button class="act-btn ${o.group}" data-act="fightAction" data-id="${o.id}" ${o.enabled ? '' : 'disabled'}>
-          <span class="act-icon">${o.icon}</span><span>${esc(o.label)}</span><small>${o.group === 'attack' ? 'Attack' : o.group === 'special' ? 'Special' : 'Item'}</small></button>`).join('')}</div>${gmBlock(sc)}`;
+      body = `${mons}${gmBlock(sc)}`;
+      footer = `<div class="fight-dock">${banner(h, `${esc(h.name)}'s turn!`)}${fightTiles(F.heroOptions(r, p.hero))}</div>`;
       break;
     }
     case 'pickTarget': {
       const h = r.party[p.hero];
       if (p.targetKind === 'monster') {
-        const q = p.need === 2 ? (p.picks.length ? 'Now pick a different monster!' : 'Pick the first monster!') : 'Who do you attack?';
-        body = `<h2 class="turn-banner">${esc(h.name)}: ${q}</h2>${mons}`;
+        const q = p.need === 2 ? (p.picks.length ? 'Now pick another one!' : 'Pick the first monster!') : 'Tap a monster!';
+        body = `${mons}`;
+        footer = `<div class="fight-dock">${banner(h, q, 'picking')}<button class="btn" data-act="fightCancel">↩︎ Back</button></div>`;
       } else {
         const t = F.targetOptions(r);
-        body = `${mons}<h2 class="turn-banner">${p.action === 'potion' ? '🧪 Who drinks the potion?' : '💖 Who gets the Healing Light?'}</h2>
-          <div class="kid-opts n${t.length}">${t.map((x) => `<button class="kid-opt" data-act="target" data-id="${x.id}" ${x.enabled ? '' : 'disabled'}><span class="kid-icon">${x.id === 'tutu' ? '🐶' : '🧒'}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`;
+        body = `${mons}`;
+        footer = `<div class="fight-dock">${banner(h, p.action === 'potion' ? '🧪 Who drinks it?' : '💖 Who gets better?')}
+          <div class="tiles n${t.length}">${t.map((x) => `<button class="tile kid-opt" data-act="target" data-id="${x.id}" ${x.enabled ? '' : 'disabled'}><span class="tile-ic">${x.id === 'tutu' ? '🐶' : x.id.startsWith('a:') ? '🐢' : '🧒'}</span><span class="tile-word">${esc(x.name)}</span></button>`).join('')}</div>
+          <button class="btn" data-act="fightCancel">↩︎ Back</button></div>`;
       }
-      footer = `<button class="btn" data-act="fightCancel">↩︎ Back</button>`;
       break;
     }
     case 'heroRoll': {
       const h = r.party[p.hero];
       const m = f.monsters.find((x) => x.uid === p.uid);
       const def = a.monsters[m.type];
-      body = `${mons}<h2 class="turn-banner">${esc(h.name)}: ${esc(p.name)}!</h2>
-        <p class="vs">vs <b>${esc(m.name)}</b> · Armor ${'🛡️'.repeat(def.stats.armor)}</p>
+      const gn = (p.gear && p.gear.n) || 0;
+      const need = def.armorFixed
+        ? `<p class="vs need" data-testid="need">Need <span class="shield-badge big">${def.armorFixed}</span>${gn ? `<span class="need-small">You need <b>${Math.max(1, def.armorFixed - gn)}</b>! <small>(${def.armorFixed} − ${gn} ${esc(p.gear.label)})</small></span>` : ''}</p>`
+        : `<p class="vs">vs <b>${esc(m.name)}</b> · Armor ${'🛡️'.repeat(def.stats.armor)}</p>`;
+      body = `${mons}${gmBlock(sc)}`;
+      footer = sheet(`${banner(h, `${esc(h.name)}: ${esc(p.name)}!`)}${need}
         ${p.mods.length ? `<p class="mods">${p.mods.map(esc).join(' · ')}</p>` : ''}
-        ${p.gear && p.gear.n ? `<p class="mods">${gearList(h).filter((g) => g.attack).map((g) => `${g.icon} ${esc(g.name)}`).join(' + ')}: ${p.gear.n > 0 ? '+' : ''}${p.gear.n} to your biggest number</p>` : ''}
-        ${rollWidget(p.pool, 'fight-hero', `${esc(h.name)}, roll!`)}${gmBlock(sc)}`;
+        ${gn ? `<p class="mods">${gearList(h).filter((g) => g.attack).map((g) => `${g.icon} ${esc(g.name)}`).join(' + ')}${p.gear.bonus ? ' + ✨ level-up' : ''}: ${gn > 0 ? '+' : ''}${gn} to your biggest number</p>` : ''}
+        ${rollWidget(p.pool, 'fight-hero', `${esc(h.name)}, roll!`)}`);
       break;
     }
     case 'monsterRoll': {
@@ -669,28 +813,41 @@ function fightView(sc) {
       const armor = heroArmor(h);
       const ag = gearList(h).filter((g) => g.armor);
       const agN = ag.reduce((n, g) => n + g.armor, 0);
-      body = `${mons}<h2 class="turn-banner danger">${esc(m.name)} attacks ${esc(h.name)}!</h2>
+      body = `${mons}${gmBlock(sc)}`;
+      footer = sheet(`${banner(h, `${esc(m.name)} attacks ${esc(h.name)}!`, 'danger')}
         <p class="vs"><b>${esc(h.name)}, roll your Armor!</b> 🛡️</p>
         ${ag.length ? `<p class="mods">${ag.map((g) => `${g.icon} ${esc(g.name)}`).join(' + ')}: ${agN > 0 ? '+' : ''}${agN} to your biggest number</p>` : ''}
-        ${rollWidget(armor, 'fight-monster', `${esc(m.name)} uses ${esc(p.name)}`)}${gmBlock(sc)}`;
+        ${rollWidget(armor, 'fight-monster', `${esc(m.name)} uses ${esc(p.name)}`)}`, 'danger');
       break;
     }
     case 'shieldAsk': {
       const k = r.party[p.knight];
       const h = r.party[p.hero];
-      body = `${mons}${diceTray({ a: p.monDice, aLabel: 'Monster', b: p.heroDice, bLabel: h.name, bMod: (p.gear || {}).n, bModLabel: (p.gear || {}).label, hit: true })}
-        <h2 class="turn-banner">🛡️ ${esc(k.name)}, jump in front of ${esc(h.name)} with your shield?</h2>`;
-      footer = `<button class="btn big" data-act="shield" data-yes="0">No</button><button class="btn big primary" data-act="shield" data-yes="1">Yes! 🛡️</button>`;
+      body = `${mons}`;
+      footer = sheet(`${diceTray({ a: p.monDice, aLabel: 'Monster', b: p.heroDice, bLabel: h.name, bMod: (p.gear || {}).n, bModLabel: (p.gear || {}).label, hit: true })}
+        ${banner(k, `🛡️ ${esc(k.name)}, protect ${esc(h.name)}?`)}
+        <div class="row2"><button class="btn big" data-act="shield" data-yes="0">No</button><button class="btn big primary" data-act="shield" data-yes="1">Yes! 🛡️</button></div>`);
+      break;
+    }
+    case 'shellAsk': {
+      const h = r.party[p.hero];
+      const d = a.allyDefs[p.ally];
+      body = `${mons}`;
+      footer = sheet(`${diceTray({ a: p.monDice, aLabel: 'Monster', b: p.heroDice, bLabel: h.name, bMod: (p.gear || {}).n, bModLabel: (p.gear || {}).label, hit: true })}
+        <h2 class="turn-banner"><img src="${d.art}" alt="">${esc(d.name)} can block that! Use ${esc(d.special.name)}?</h2>
+        <div class="row2"><button class="btn big" data-act="shell" data-yes="0">No</button><button class="btn big primary" data-act="shell" data-yes="1">Yes! 🐢</button></div>`);
       break;
     }
     case 'note': {
       const n = f.note;
-      const sp = n.speaker ? `<img class="note-speaker" src="${(a.speakers[n.speaker] || {}).art}" alt="">` : '';
-      body = `${mons}<div class="note tone-${n.tone}">
-        ${n.dice ? diceTray(n.dice) : ''}
+      const spArt = n.speaker ? ((a.speakers || {})[n.speaker] || (a.allyDefs || {})[n.speaker] || {}).art : '';
+      const sp = spArt ? `<img class="note-speaker" src="${spArt}" alt="">` : '';
+      body = `${mons}${gmBlock(sc)}`;
+      footer = sheet(`<div class="note tone-${n.tone}">
         <div class="note-title">${sp}${esc(n.title)}</div>
-        ${n.lines.map((l) => `<p>${md(l)}</p>`).join('')}</div>${gmBlock(sc)}`;
-      footer = `<button class="btn big primary" data-act="fightNext">Next ▶</button>`;
+        ${n.dice ? diceTray(n.dice) : ''}
+        ${n.lines.map((l) => `<p>${md(l)}</p>`).join('')}</div>
+        <button class="btn big primary" data-act="fightNext">Next ▶</button>`, `tone-${n.tone}`);
       break;
     }
     case 'victory': {
@@ -705,15 +862,17 @@ function fightView(sc) {
 
 function score(dice, mod, label) {
   const hi = highest(dice);
-  if (!mod) return `<div class="tray-hi">Biggest: <b>${hi}</b></div>`;
-  return `<div class="tray-hi">Biggest: ${hi} ${mod > 0 ? '+' : '−'} ${Math.abs(mod)} ${label || ''}</div><div class="tray-total">= <b>${hi + mod}</b></div>`;
+  if (!mod) return `<div class="tray-chips"><span class="chip-n">${hi}</span></div>`;
+  return `<div class="tray-chips"><span class="chip-n">${hi}</span>${mod > 0 ? '+' : '−'}<span class="chip-n">${Math.abs(mod)} ${label || ''}</span></div><div class="tray-total">= <b>${capTotal(hi + mod)}</b></div>`;
 }
 
 function diceTray(d) {
   return `<div class="tray">
     <div class="tray-side"><div class="tray-label">${esc(d.aLabel)}</div>${diceRow(d.a)}${score(d.a, d.aMod, d.aModLabel)}</div>
     <div class="tray-vs">vs</div>
-    <div class="tray-side"><div class="tray-label">${esc(d.bLabel)}</div>${d.b.length ? diceRow(d.b) : '<div class="small">no dice</div>'}${score(d.b, d.bMod, d.bModLabel)}</div>
+    <div class="tray-side"><div class="tray-label">${esc(d.bLabel)}</div>${d.bFixed
+      ? `<div class="tray-need"><span class="shield-badge big">${d.bFixed}</span><div class="tray-hi">Need <b>${d.bFixed}</b></div></div>`
+      : `${d.b.length ? diceRow(d.b) : '<div class="small">no dice</div>'}${score(d.b, d.bMod, d.bModLabel)}`}</div>
   </div>`;
 }
 
@@ -721,6 +880,7 @@ on('fightBegin', () => { F.begin(run(), adv()); commit(); });
 on('fightAction', (d) => { F.chooseAction(run(), adv(), d.id); sfx.tap(); commit(); });
 on('target', (d) => { F.chooseTarget(run(), adv(), d.id); sfx.tap(); commit(); });
 on('fightCancel', () => { const f = run().fight; f.phase = 'heroAction'; f.pending = { hero: f.pending.hero }; commit(); });
+on('shell', (d) => { F.shellDecision(run(), adv(), d.yes === '1'); sfx.hit(); commit(); });
 on('shield', (d) => { F.shieldDecision(run(), adv(), d.yes === '1'); sfx.hit(); commit(); });
 on('fightNext', () => {
   F.next(run(), adv());
@@ -770,7 +930,7 @@ function shopView(sc) {
     if (owned) btn = `<button class="btn" data-act="shopReturn" data-id="${id}">✓ Wearing · give back</button>`;
     else if (short > 0) btn = `<button class="btn" disabled>Need ${short} more ${COIN}</button>`;
     else btn = `<button class="btn primary" data-act="shopBuy" data-id="${id}">${current ? `Swap · ${g.price} ${COIN}` : `Buy · ${g.price} ${COIN}`}</button>`;
-    return `<div class="shop-item ${owned ? 'owned' : ''}"><span class="shop-icon">${g.icon}</span>
+    return `<div class="shop-item ${owned ? 'owned' : ''}"><span class="shop-icon"><img class="ico" src="art/icon-${id}.webp" alt="">${g.icon}</span>
       <div class="shop-info"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="price">${COIN.repeat(g.price)}</span></div>${btn}</div>`;
   }).join('');
   const who = hasGear ? `<h2 class="shop-for"><img src="${heroArt(h)}" alt="">Shopping for ${esc(h.name)} <small>(${CLASSES[h.cls].name})</small></h2>` : '';

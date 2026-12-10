@@ -12,7 +12,7 @@
 //   victory     – fight won; the scene shows victory text
 
 import { rollPool, highest, pick, d6 } from './dice.js';
-import { CLASSES, HEALTH_LABELS, TUTU_LABELS, hasBonus, gearBonus, gearList } from './classes.js';
+import { CLASSES, HEALTH_LABELS, TUTU_LABELS, hasBonus, gearBonus, gearList, NEW_SKILLS, grants, capTotal } from './classes.js';
 
 export const TUTU_STATS = { melee: 2, ranged: 0, magic: 0, armor: 1 };
 
@@ -22,6 +22,9 @@ export const activeMonsters = (f) => f.monsters.filter((m) => !m.gone);
 const standing = (run) => run.party.map((h, i) => i).filter((i) => !isKO(run.party[i]));
 export const tutuIn = (f) => (f.allies || []).includes('tutu');
 const tutuUp = (run, f) => tutuIn(f) && run.tutu && run.tutu.dmg < 3;
+// Allies beyond Tutu (update-spec §1.4): defined in adv.allyDefs, joined ones live in run.allies.
+export const alliesIn = (run, f) => (f.allies || []).filter((id) => id !== 'tutu' && run.allies && run.allies[id]);
+const allyUp = (run, id) => run.allies && run.allies[id] && run.allies[id].dmg < 3;
 
 function note(f, n) {
   f.note = n;
@@ -69,7 +72,10 @@ export function startFight(run, adv, scene) {
 
 function buildOrder(run, f) {
   const order = run.party.map((h, i) => ({ k: 'h', i }));
-  if (tutuIn(f)) order.push({ k: 't' });
+  (f.allies || []).forEach((id) => {
+    if (id === 'tutu') order.push({ k: 't' });
+    else if (run.allies && run.allies[id]) order.push({ k: 'a', id });
+  });
   f.monsters.forEach((m) => { if (!m.gone) order.push({ k: 'm', uid: m.uid }); });
   return order;
 }
@@ -102,6 +108,7 @@ function beginTurn(run, adv) {
     }
     const a = f.order[f.turn];
     if (a.k === 'h') {
+      if (f.shining === a.i) f.shining = null; // Shining Shield lasts until the Knight's next turn
       if (isKO(run.party[a.i])) { f.turn++; continue; }
       f.phase = 'heroAction';
       f.pending = { hero: a.i };
@@ -110,6 +117,11 @@ function beginTurn(run, adv) {
     if (a.k === 't') {
       if (!tutuUp(run, f)) { f.turn++; continue; }
       tutuTurn(run, adv);
+      return;
+    }
+    if (a.k === 'a') {
+      if (!allyUp(run, a.id) || !(adv.allyDefs || {})[a.id]) { f.turn++; continue; }
+      allyTurn(run, adv, a.id);
       return;
     }
     const m = mon(f, a.uid);
@@ -144,6 +156,7 @@ export function next(run, adv) {
 function friends(run, f) {
   const list = run.party.map((h, i) => ({ id: 'h' + i, name: h.name, dmg: h.dmg }));
   if (tutuIn(f)) list.push({ id: 'tutu', name: 'Tutu', dmg: run.tutu.dmg });
+  alliesIn(run, f).forEach((id) => list.push({ id: 'a:' + id, name: run.allies[id].name || id, dmg: run.allies[id].dmg }));
   return list;
 }
 const anyHurt = (run, f) => friends(run, f).some((x) => x.dmg > 0);
@@ -153,15 +166,22 @@ export function heroOptions(run, i) {
   const c = CLASSES[h.cls];
   const f = run.fight;
   const opts = [];
-  c.attacks.forEach((a) => opts.push({ id: 'atk:' + a.id, group: 'attack', label: a.name, icon: a.icon, enabled: true }));
+  c.attacks.forEach((a) => opts.push({ id: 'atk:' + a.id, group: 'attack', label: a.name, word: a.word, icon: a.icon, enabled: true }));
   const sp = c.special;
   let ok = true;
   if (sp.id === 'swipe') ok = activeMonsters(f).length >= 2;
   if (sp.id === 'heal') ok = anyHurt(run, f);
   if (sp.id === 'aim') ok = h.aim === 0;
-  opts.push({ id: 'special', group: 'special', label: sp.name, icon: sp.icon, enabled: ok });
-  opts.push({ id: 'potion', group: 'item', label: `Potion (${h.potions})`, icon: '🧪', enabled: h.potions > 0 && anyHurt(run, f) });
-  if (h.item === 'snack' && h.dmg > 0) opts.push({ id: 'snack', group: 'item', label: 'Eat Snack', icon: '🍪', enabled: true });
+  opts.push({ id: 'special', group: 'special', label: sp.name, word: sp.word, icon: sp.icon, enabled: ok });
+  opts.push({ id: 'potion', group: 'item', label: `Potion (${h.potions})`, word: 'Potion', count: h.potions, img: 'art/icon-potion.webp', icon: '🧪', enabled: h.potions > 0 && anyHurt(run, f) });
+  if (h.item === 'snack' && h.dmg > 0) opts.push({ id: 'snack', group: 'item', label: 'Eat Snack', word: 'Snack', img: 'art/icon-snack.webp', icon: '🍪', enabled: true });
+  if (h.skill && NEW_SKILLS[h.skill]) {
+    const k = NEW_SKILLS[h.skill];
+    let ok2 = !f.used['skill' + i];
+    if (h.skill === 'rainbowArrow') ok2 = ok2 && activeMonsters(f).length >= 1;
+    if (h.skill === 'bigHug') ok2 = ok2 && anyHurt(run, f);
+    opts.push({ id: 'skill', group: 'new', label: k.name, word: k.word, icon: k.icon, enabled: ok2 });
+  }
   return opts;
 }
 
@@ -205,6 +225,39 @@ export function chooseAction(run, adv, actionId) {
       return;
     }
   }
+  if (actionId === 'skill') {
+    const sk = h.skill;
+    const k = NEW_SKILLS[sk];
+    const useKey = 'skill' + i;
+    if (sk === 'shiningShield') {
+      f.used[useKey] = true;
+      f.shining = i;
+      note(f, { title: `🌟 ${k.name}!`, tone: 'good', lines: [`${h.name}'s shield shines like the sun! Until ${h.name}'s next turn, monster hits do no damage to anyone.`] });
+      return;
+    }
+    if (sk === 'bigHug') {
+      f.used[useKey] = true;
+      run.party.forEach((x) => { x.dmg = Math.max(0, x.dmg - 1); });
+      if (tutuIn(f) && run.tutu) run.tutu.dmg = Math.max(0, run.tutu.dmg - 1);
+      Object.values(run.allies || {}).forEach((x) => { x.dmg = Math.max(0, x.dmg - 1); });
+      note(f, { title: `🤗 ${k.name}!`, tone: 'good', lines: [`${h.name} gives everybody a big squeezy hug. Everyone heals 1! ❤️`] });
+      return;
+    }
+    if (sk === 'rainbowArrow') {
+      const base = { hero: i, stat: 'ranged', name: k.name, mode: 'damage', bonus: 0 };
+      if (mons.length === 1) { f.used[useKey] = true; return setupHeroAttack(run, { ...base, uid: mons[0].uid, first: true }); }
+      f.phase = 'pickTarget';
+      f.pending = { hero: i, action: 'skill', useKey, attack: base, picks: [], need: 2, targetKind: 'monster' };
+      return;
+    }
+    if (sk === 'giantStar') {
+      const base = { hero: i, stat: 'magic', name: k.name, mode: 'damage2', bonus: 0 };
+      if (mons.length === 1) { f.used[useKey] = true; return setupHeroAttack(run, { ...base, uid: mons[0].uid, first: true }); }
+      f.phase = 'pickTarget';
+      f.pending = { hero: i, action: 'skill', useKey, attack: base, picks: [], need: 1, targetKind: 'monster' };
+      return;
+    }
+  }
   if (actionId === 'potion') {
     f.phase = 'pickTarget';
     f.pending = { hero: i, action: 'potion', picks: [], need: 1, targetKind: 'friend' };
@@ -233,6 +286,7 @@ export function chooseTarget(run, adv, id) {
     const healer = run.party[p.hero];
     let who;
     if (id === 'tutu') { run.tutu.dmg = 0; who = 'Tutu'; }
+    else if (id.startsWith('a:')) { const a = run.allies[id.slice(2)]; a.dmg = 0; who = a.name || 'Friend'; }
     else { const t = run.party[Number(id.slice(1))]; t.dmg = 0; who = t.name; }
     if (p.action === 'potion') {
       healer.potions -= 1;
@@ -244,6 +298,7 @@ export function chooseTarget(run, adv, id) {
   }
   p.picks.push(id);
   if (p.picks.length < p.need) return; // swipe needs a second target
+  if (p.useKey) f.used[p.useKey] = true;
   const atks = p.picks.map((uid, n) => ({ ...p.attack, uid, first: n === 0 }));
   f.attackQueue = atks.slice(1);
   setupHeroAttack(run, atks[0]);
@@ -261,6 +316,9 @@ function setupHeroAttack(run, atk) {
   const target = mon(f, atk.uid);
   const mods = [];
   let pool = atk.fixedPool != null ? atk.fixedPool : CLASSES[h.cls].stats[atk.stat];
+  const G = grants(run);
+  const extraDie = G.attackDie + (G.team.includes('raptorDefence') ? 1 : 0);
+  if (extraDie && atk.fixedPool == null) { pool += extraDie; mods.push(`+${extraDie} 🎲 level-up`); }
   if (atk.bonus) { pool += atk.bonus; mods.push(`+${atk.bonus} spell`); }
   if (atk.first && h.aim) { pool += h.aim; mods.push(`+${h.aim} aimed`); h.aim = 0; }
   if (atk.first && h.pinch) {
@@ -273,7 +331,16 @@ function setupHeroAttack(run, atk) {
     target.smokeActive = false;
   }
   f.phase = 'heroRoll';
-  f.pending = { hero: atk.hero, uid: target.uid, pool, mods, name: atk.name, stat: atk.stat, mode: atk.mode, gear: gearMod(h, 'attack') };
+  const g = gearMod(h, 'attack');
+  if (G.attackBonus) { g.n += G.attackBonus; g.label = `${g.label}${g.label ? ' ' : ''}✨`; g.bonus = G.attackBonus; }
+  f.pending = { hero: atk.hero, uid: target.uid, pool, mods, name: atk.name, stat: atk.stat, mode: atk.mode, gear: g };
+}
+
+// Champions and bosses may have fixed armor (update-spec §1.2): no armor dice; the hit needs at least that number.
+export function monsterArmor(def) {
+  if (def.armorFixed) return { dice: [], need: def.armorFixed };
+  const dice = rollPool(def.stats.armor, 'monster');
+  return { dice, need: highest(dice) };
 }
 
 // heroDice: dice the hero rolled, already including any GM Magic bonus die.
@@ -283,9 +350,9 @@ export function resolveHeroRoll(run, adv, heroDice) {
   const h = run.party[p.hero];
   const m = mon(f, p.uid);
   const def = adv.monsters[m.type];
-  const monDice = rollPool(def.stats.armor, 'monster');
   const g = p.gear || { n: 0, label: '' };
-  const hit = highest(heroDice) + g.n >= highest(monDice);
+  const { dice: monDice, need } = monsterArmor(def);
+  const hit = capTotal(highest(heroDice) + g.n) >= need;
   const lines = [];
   if (hit) {
     if (p.mode === 'freeze') {
@@ -294,13 +361,14 @@ export function resolveHeroRoll(run, adv, heroDice) {
     } else {
       lines.push(`${h.name}'s ${p.name} hits ${m.name}!`);
       damageMonster(run, adv, m, lines);
+      if (p.mode === 'damage2' && !m.gone && !f.gaveUp) { lines.push('BOOM! A giant star! 2 damage! 🌠'); damageMonster(run, adv, m, lines); }
     }
   } else {
     lines.push(pick([`${m.name} dodges out of the way!`, `Whoosh! Just missed ${m.name}.`, `${m.name} wiggles away. So close!`]));
   }
   note(f, {
-    title: hit ? 'HIT!' : 'Miss!', tone: hit ? 'hit' : 'miss', lines,
-    dice: { a: heroDice, aLabel: `${h.name} · ${p.name}`, aMod: g.n, aModLabel: g.label, b: monDice, bLabel: `${m.name} · Armor`, hit },
+    title: hit ? 'HIT!' : 'So close!', tone: hit ? 'hit' : 'miss', lines,
+    dice: { a: heroDice, aLabel: `${h.name} · ${p.name}`, aMod: g.n, aModLabel: g.label, b: monDice, bFixed: def.armorFixed || 0, bLabel: `${m.name} · Armor`, hit },
   });
 }
 
@@ -360,8 +428,8 @@ function tutuTurn(run, adv) {
   const m = pick(mons.filter((x) => x.hp === low));
   const def = adv.monsters[m.type];
   const tDice = rollPool(TUTU_STATS.melee, 'hero');
-  const mDice = rollPool(def.stats.armor, 'monster');
-  const hit = highest(tDice) >= highest(mDice);
+  const { dice: mDice, need } = monsterArmor(def);
+  const hit = highest(tDice) >= need;
   const lines = [tutuLine(run, adv)];
   if (hit) {
     lines.push(adv.tutuHit || 'Tutu grabs its sleeve and pulls!');
@@ -371,8 +439,40 @@ function tutuTurn(run, adv) {
   }
   note(f, {
     title: "Tutu's turn!", tone: 'tutu', speaker: 'tutu', lines,
-    dice: { a: tDice, aLabel: 'Tutu · Tug-of-War Chomp', b: mDice, bLabel: `${m.name} · Armor`, hit },
+    dice: { a: tDice, aLabel: 'Tutu · Tug-of-War Chomp', b: mDice, bFixed: def.armorFixed || 0, bLabel: `${m.name} · Armor`, hit },
   });
+}
+
+// ---------- allies (update-spec §1.4) ----------
+
+function allyTurn(run, adv, id) {
+  const f = run.fight;
+  const def = adv.allyDefs[id];
+  const mons = activeMonsters(f);
+  const low = Math.min(...mons.map((m) => m.hp));
+  const m = pick(mons.filter((x) => x.hp === low));
+  const mdef = adv.monsters[m.type];
+  const dice = rollPool(def.stats[def.attack.stat] || 1, 'hero');
+  const { dice: md, need } = monsterArmor(mdef);
+  const hit = highest(dice) >= need;
+  run.allyLinesUsed = run.allyLinesUsed || {};
+  const used = (run.allyLinesUsed[id] = run.allyLinesUsed[id] || []);
+  const all = def.lines || [];
+  let unused = all.map((_, i) => i).filter((i) => !used.includes(i));
+  if (!unused.length) { used.length = 0; unused = all.map((_, i) => i); }
+  const lines = [];
+  if (all.length) { const ix = pick(unused); used.push(ix); lines.push(`"${all[ix]}"`); }
+  if (hit) { lines.push(def.hit || `${def.name} hits!`); damageMonster(run, adv, m, lines); }
+  else lines.push(def.miss || `${def.name} misses.`);
+  note(f, {
+    title: `${def.name}'s turn!`, tone: 'tutu', speaker: id, lines,
+    dice: { a: dice, aLabel: `${def.name} · ${def.attack.name}`, b: md, bFixed: mdef.armorFixed || 0, bLabel: `${m.name} · Armor`, hit },
+  });
+}
+
+function shellAlly(run, adv, f) { // a joined ally with Shell Shield that hasn't used it this fight
+  if (f.used.shell) return null;
+  return alliesIn(run, f).find((id) => allyUp(run, id) && (((adv.allyDefs || {})[id] || {}).special || {}).id === 'shellShield') || null;
 }
 
 // ---------- monsters ----------
@@ -399,7 +499,21 @@ export function resolveMonsterRoll(run, adv, heroDice) {
   const monDice = rollPool(p.pool, 'monster');
   const target = run.party[p.hero];
   const g = gearMod(target, 'armor');
-  const hit = highest(monDice) >= highest(heroDice) + g.n;
+  const hit = highest(monDice) >= capTotal(highest(heroDice) + g.n);
+  if (hit && f.shining != null) {
+    m.lastTarget = p.hero;
+    note(f, {
+      title: '🌟 Shining Shield!', tone: 'good', lines: [`${m.name} hits… but the Shining Shield glows and the hit does no damage!`],
+      dice: { a: monDice, aLabel: `${m.name} · ${p.name}`, b: heroDice, bLabel: `${target.name} · Armor`, bMod: g.n, bModLabel: g.label, hit },
+    });
+    return;
+  }
+  const ally = hit ? shellAlly(run, adv, f) : null;
+  if (ally) {
+    f.phase = 'shellAsk';
+    f.pending = { ...p, ally, monDice, heroDice, gear: g };
+    return;
+  }
   if (hit && !f.used.shield) {
     const k = run.party.findIndex((h, i) => i !== p.hero && hasBonus(h, 'shieldBuddy') && !isKO(h));
     if (k >= 0) {
@@ -415,6 +529,35 @@ export function resolveMonsterRoll(run, adv, heroDice) {
   note(f, {
     title: hit ? 'Ouch!' : 'Blocked!', tone: hit ? 'ouch' : 'good', lines,
     dice: { a: monDice, aLabel: `${m.name} · ${p.name}`, b: heroDice, bLabel: `${target.name} · Armor`, bMod: g.n, bModLabel: g.label, hit },
+  });
+}
+
+// Kim's Shell Shield: "Kim can block that! Use Shell Shield?"
+export function shellDecision(run, adv, yes) {
+  const f = run.fight;
+  const p = f.pending;
+  const m = mon(f, p.uid);
+  const def = adv.allyDefs[p.ally];
+  if (yes) {
+    f.used.shell = true;
+    m.lastTarget = p.hero;
+    note(f, {
+      title: `🐢 ${def.special.name}!`, tone: 'good', lines: [`${def.name} jumps in front and the hit bonks off the shell. No damage!`],
+      dice: { a: p.monDice, aLabel: `${m.name} · ${p.name}`, b: p.heroDice, bLabel: `${run.party[p.hero].name} · Armor`, bMod: p.gear.n, bModLabel: p.gear.label, hit: true },
+    });
+    return;
+  }
+  f.used.shell = true; // asked once per fight
+  if (!f.used.shield) {
+    const k = run.party.findIndex((h, i) => i !== p.hero && hasBonus(h, 'shieldBuddy') && !isKO(h));
+    if (k >= 0) { f.phase = 'shieldAsk'; f.pending = { ...p, knight: k }; return; }
+  }
+  const lines = [];
+  applyMonsterHit(run, adv, m, p.hero, lines);
+  m.lastTarget = p.hero;
+  note(f, {
+    title: 'Ouch!', tone: 'ouch', lines,
+    dice: { a: p.monDice, aLabel: `${m.name} · ${p.name}`, b: p.heroDice, bLabel: `${run.party[p.hero].name} · Armor`, bMod: p.gear.n, bModLabel: p.gear.label, hit: true },
   });
 }
 
@@ -490,6 +633,13 @@ export function shortRest(run) {
     h.aim = 0;
   });
   if (run.tutu) run.tutu.dmg = run.tutu.dmg >= 3 ? 2 : Math.max(0, run.tutu.dmg - 1);
+}
+
+// Long rest at every chapter end (update-spec §1.1): everyone heals fully.
+export function longRest(run) {
+  run.party.forEach((h) => { h.dmg = 0; h.pinch = false; h.aim = 0; });
+  if (run.tutu) run.tutu.dmg = 0;
+  Object.values(run.allies || {}).forEach((a) => { a.dmg = 0; });
 }
 
 export function endFight(run) {

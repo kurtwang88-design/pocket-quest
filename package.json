@@ -6,9 +6,11 @@
     "test": "playwright test",
     "serve": "node tools/serve.mjs",
     "precache": "node tools/update-precache.mjs",
-    "art": "node tools/gen-art.mjs"
+    "art": "node tools/gen-art.mjs",
+    "test:unit": "node --test unit/"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0"
+    "@playwright/test": "^1.49.0",
+    "sharp": "^0.33.5"
   }
 }

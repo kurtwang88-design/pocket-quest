@@ -2,3 +2,9 @@ node_modules/
 test-results/
 playwright-report/
 .DS_Store
+art-src/photo-ref/
+# kept on Kurt's Mac only: art originals (may derive from family photos), review pages, Recraft log
+art-src/
+art-review/
+art/manifest.json
+art/.manifest.lock

@@ -6,7 +6,7 @@
       "title": "Tutu and the Moon Lantern",
       "pitch": "Tonight, Tutu can talk! But someone stole the Moon Lantern…",
       "length": "about 30 min · 2 chapters",
-      "cover": "art/a1-garden.svg",
+      "cover": "art/cover-a1.webp",
       "gmInfo": [
         "Silly and warm. Tutu fights alongside the heroes, his chatter moves the plot along, and a few of his confident \"facts\" turn out to be silly mistakes.",
         "Chapter 1: The Talking Dog (about 15 min). Chapter 2: The Goblin King (about 15 min)."
@@ -18,11 +18,37 @@
       "title": "The Dragon's Lost Jewels",
       "pitch": "A baby dragon needs your help: pirates stole his mama's magic jewels!",
       "length": "about 30 min · 2 chapters",
-      "cover": "art/a2-village.svg",
+      "cover": "art/cover-a2.webp",
       "gmInfo": [
         "A classic dungeon crawl: quest giver, cave, door riddle, monsters, a trap, a pirate boss and treasure. Tutu is not in this adventure.",
         "**Ha Long** means \"descending dragon\". The legend says a mother dragon and her children came down from the sky to protect the people, and spat out jewels and jade that turned into the islands of the bay.",
         "Chapter 1: The Sea Cave (about 15 min). Chapter 2: Captain Grubble (about 15 min)."
+      ]
+    },
+    {
+      "id": "golden-turtle",
+      "file": "data/adventures/golden-turtle.json",
+      "title": "Tutu and the Golden Turtle",
+      "pitch": "The Golden Turtle's magic sword is gone, and a grey fog is creeping over the city!",
+      "length": "about 80 min · 6 chapters",
+      "cover": "art/cover-a3.webp",
+      "gmInfo": [
+        "This adventure visits cartoon versions of real Hanoi places: Hoan Kiem Lake and the red The Huc bridge, the Old Quarter's streets, the Water Puppet Theatre, the Temple of Literature and Train Street. Play each chapter before or after you visit the real place.",
+        "The real legend: Hoan Kiem means 'Lake of the Returned Sword'. A king borrowed a magic sword to save the land, and afterwards a Golden Turtle rose from the lake and took it back. Turtle Tower stands on a little island in the lake. Hanoi's old name, Thang Long, means 'rising dragon'.",
+        "Madame Mist is grumpy, not evil. She just finds the city too noisy. Play her as a cross auntie, not a scary witch."
+      ]
+    },
+    {
+      "id": "christmas-eve",
+      "file": "data/adventures/christmas-eve.json",
+      "title": "Tutu's Christmas Eve",
+      "pitch": "It's Christmas Eve, Tutu can talk, and someone has stolen Santa's sack!",
+      "length": "about 95 min · 7 chapters",
+      "cover": "art/cover-a4.webp",
+      "gmInfo": [
+        "Best played starting on Christmas Eve and finishing on Christmas morning.",
+        "Why Tutu talks: an old European folk tale says that at midnight on Christmas Eve, animals can talk until morning.",
+        "Grumpkin the Frost Troll isn't evil. He has never been given a present. The ending is about what the heroes GIVE."
       ]
     }
   ]

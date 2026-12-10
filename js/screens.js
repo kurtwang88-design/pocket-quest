@@ -1,7 +1,7 @@
 // Home, setup, sticker book, settings, and the modal sheets (GM Magic, dice roller, cards).
 import { S, ui, ctx, on, commit, rerender, loadIndex, loadAdventure } from './core.js';
-import { esc, md, die, diceRow, sparkle, toast } from './ui.js';
-import { CLASSES, CLASS_ORDER, STATS, newHero } from './classes.js';
+import { esc, md, die, diceRow, sparkle, toast, medal } from './ui.js';
+import { CLASSES, CLASS_ORDER, STATS, newHero, heroArt } from './classes.js';
 import { rollPool, highest } from './dice.js';
 import { clearState } from './store.js';
 import { sfx } from './fx.js';
@@ -12,11 +12,14 @@ import * as P from './play.js';
 export function homeView() {
   const badge = ui.offline === true ? '<span class="badge ok">Ready offline ✓</span>'
     : ui.offline === 'unsupported' ? '<span class="badge">Online only</span>'
-      : '<span class="badge wait">Getting ready…</span>';
+      : ui.progress && ui.progress.artTotal ? `<span class="badge wait">Downloading pictures ${ui.progress.artCached}/${ui.progress.artTotal}…</span>`
+        : '<span class="badge wait">Getting ready…</span>';
+  const firstNote = ui.offline !== true && !S.seenDownloadNote ? '<p class="small first-note">First download is about 30 MB. Please use Wi-Fi. 📶</p>' : '';
+  if (ui.offline === true && !S.seenDownloadNote) S.seenDownloadNote = true;
   const cont = S.run ? `<button class="btn huge primary" data-act="continue">▶ Continue<small>${esc(S.run.advTitle || '')}</small></button>` : '';
   return `<main class="home">
-    <div class="home-badge" data-testid="offline-badge">${badge}</div>
-    <img class="logo" src="icons/icon.svg" alt="">
+    <div class="home-badge" data-testid="offline-badge">${badge}</div>${firstNote}
+    <img class="logo" src="art/app-icon.webp" alt="">
     <h1>Pocket Quest</h1>
     <p class="tag">A family adventure game</p>
     <div class="home-btns">
@@ -72,11 +75,11 @@ export function setupView() {
     const C = CLASSES[c];
     const dis = taken.includes(c);
     return `<button class="class-card ${h.cls === c ? 'sel' : ''}" data-act="pickClass" data-c="${c}" ${dis ? 'disabled' : ''}>
-      <img src="art/hero-${c}-${h.cls === c ? h.look : 1}.svg" alt=""><b>${C.name}</b><small>${esc(C.blurb)}</small>
+      <img src="${heroArt({ cls: c, look: h.cls === c ? h.look : 1 })}" alt=""><b>${C.name}</b><small>${esc(C.blurb)}</small>
       <span class="class-stats">${Object.entries(C.stats).filter(([, v]) => v).map(([k, v]) => `${STATS[k].icon}${v}`).join(' ')}</span>
       ${dis ? '<span class="taken">Taken</span>' : ''}</button>`;
   }).join('');
-  const looks = h.cls ? `<div class="looks"><span>Look:</span>${[1, 2].map((l) => `<button class="look ${h.look === l ? 'sel' : ''}" data-act="pickLook" data-l="${l}"><img src="art/hero-${h.cls}-${l}.svg" alt="Look ${l}"></button>`).join('')}</div>` : '';
+  const looks = h.cls ? `<div class="looks"><span>Look:</span>${[1, 2].map((l) => `<button class="look ${h.look === l ? 'sel' : ''}" data-act="pickLook" data-l="${l}"><img src="${heroArt({ cls: h.cls, look: l })}" alt="Look ${l}"></button>`).join('')}</div>` : '';
   const last = i === d.heroes.length - 1;
   return `${top}<main class="setup"><h1 class="step-title">Hero ${i + 1}${d.heroes.length > 1 ? ` of ${d.heroes.length}` : ''}</h1>
     <div class="class-grid">${classes}</div>${looks}
@@ -137,11 +140,19 @@ on('heroDone', async () => {
 
 export function stickersView() {
   const list = S.stickers;
+  const facts = Array.isArray(S.facts) ? S.facts : [];
+  const tab = ui.bookTab === 'facts' ? 'facts' : 'stickers';
+  const tabs = `<div class="seg book-tabs"><button class="${tab === 'stickers' ? 'sel' : ''}" data-act="bookTab" data-t="stickers">🏅 Stickers</button><button class="${tab === 'facts' ? 'sel' : ''}" data-act="bookTab" data-t="facts">⭐ Fact Book</button></div>`;
+  const body = tab === 'facts'
+    ? (facts.length ? `<div class="fact-grid">${facts.map((f, i) => `<button class="fact-tile" data-act="bookFact" data-i="${i}"><img src="${f.art}" alt=""><span>${esc(f.title)}</span></button>`).join('')}</div>`
+      : '<p class="empty">No facts yet. Tap "⭐ Fact!" on an adventure to collect some!</p>')
+    : (list.length ? `<div class="sticker-grid">${list.map((s) => `<div class="sticker">${medal(s, s.id, 'small')}<span>${esc(s.name)}</span><small>${esc(s.adventure)}</small></div>`).join('')}</div>`
+      : '<p class="empty">No stickers yet. Go on an adventure to earn some!</p>');
   return `<header class="topbar"><button class="icon-btn" data-act="home" aria-label="Home">🏠</button><div class="topbar-title">Sticker Book</div><span class="icon-btn"></span></header>
-    <main class="setup"><h1 class="step-title">🏅 My stickers</h1>
-    ${list.length ? `<div class="sticker-grid">${list.map((s) => `<div class="sticker"><div class="medal small" style="--c:${s.color}"><span>${s.emoji}</span></div><span>${esc(s.name)}</span><small>${esc(s.adventure)}</small></div>`).join('')}</div>`
-      : '<p class="empty">No stickers yet. Go on an adventure to earn some!</p>'}</main>`;
+    <main class="setup">${tabs}${body}</main>`;
 }
+on('bookTab', (d) => { ui.bookTab = d.t; commit(); });
+on('bookFact', (d) => { const f = (S.facts || [])[Number(d.i)]; if (f) { ui.modal = { type: 'fact', fact: f }; commit(); } });
 on('stickers', () => { S.screen = 'stickers'; commit(); });
 
 // ---------- settings ----------
@@ -190,6 +201,7 @@ export function modalView() {
   if (m.type === 'dice') inner = diceSheet();
   if (m.type === 'hero') inner = P.heroCardModal(m.i);
   if (m.type === 'tutu') inner = P.tutuCardModal();
+  if (m.type === 'fact') return `<div class="sheet-bg"></div><div class="sheet fact-sheet" role="dialog">${P.factModal(m.fact)}</div>`;
   if (m.type === 'advInfo') {
     const a = ctx.index.adventures.find((x) => x.id === m.id);
     inner = `<div class="card-modal"><h2>${esc(a.title)}</h2>${(a.gmInfo || []).map((p) => `<p>${md(p)}</p>`).join('')}<button class="btn big primary" data-act="closeModal">Close</button></div>`;

@@ -7,6 +7,15 @@ import { setSound, initSpeech, keepAwake } from './js/fx.js';
 const app = document.getElementById('app');
 const overlay = document.getElementById('overlay');
 
+// Missing WebP art → old SVG fallback → hide (never a broken-image icon).
+import { artFallback } from './js/classes.js';
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const fb = img.dataset.fb ? '' : artFallback(img.getAttribute('src'));
+  if (fb) { img.dataset.fb = '1'; img.src = fb; } else img.style.visibility = 'hidden';
+}, true);
+
 function render() {
   setSound(S.settings.sound);
   document.documentElement.dataset.text = S.settings.textSize;
@@ -99,11 +108,21 @@ async function watchOffline() {
       if (ui.update && !reloading) { reloading = true; location.reload(); }
     });
     await navigator.serviceWorker.ready;
-    for (let i = 0; i < 40; i++) {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    // Ask the worker to fill in pictures a few at a time; "Ready offline ✓" only once every file is cached.
+    for (let fails = 0; fails < 40;) {
       const sw = reg.active;
       const st = sw ? await askStatus(sw) : null;
-      if (st && st.ready) { ui.offline = true; if (S.screen === 'home') rerender(); break; }
-      await new Promise((r) => setTimeout(r, 1500));
+      if (st && st.ready) { ui.offline = true; ui.progress = null; if (S.screen === 'home') rerender(); break; }
+      if (st) {
+        const was = ui.progress && ui.progress.cached;
+        ui.progress = st;
+        if (st.cached === was) fails++; else fails = 0;
+        // Update the badge text in place: a full re-render would swallow taps on the home screen.
+        const badge = document.querySelector('[data-testid=offline-badge] .badge');
+        if (badge && st.artTotal) badge.textContent = `Downloading pictures ${st.artCached}/${st.artTotal}…`;
+      } else fails++;
+      await new Promise((r) => setTimeout(r, navigator.onLine ? 400 : 3000));
     }
     // Check for a new version now and then while online.
     setInterval(() => { if (navigator.onLine) reg.update().catch(() => {}); }, 30 * 60 * 1000);

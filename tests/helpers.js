@@ -2,7 +2,17 @@
 import { expect } from '@playwright/test';
 
 // dice: { hero, monster } fixed values, or a function name installed on window.
+// PQ_JSCLICK=1: click through the DOM instead of real mouse input (for machines where headless
+// WebKit gets no mouse events, e.g. while the Mac's display is asleep). Game logic is the same.
+const JS_CLICK = !!process.env.PQ_JSCLICK;
+function patchClicks(page) {
+  if (!JS_CLICK || page.__pqPatched) return;
+  page.__pqPatched = true;
+  page.click = async (sel) => { const l = page.locator(sel).first(); await l.waitFor({ state: 'attached' }); await l.evaluate((n) => n.click()); };
+}
+
 export async function setup(page, { hero = 6, monster = 1, fresh = true } = {}) {
+  patchClicks(page);
   await page.addInitScript(({ hero, monster, fresh }) => {
     window.__pqFast = true;
     window.__pqDice = { hero, monster };
@@ -49,7 +59,8 @@ const state = (page) => page.evaluate(() => {
 export async function tap(page, sel) {
   const el = typeof sel === 'string' ? page.locator(sel).first() : sel;
   await el.evaluate((n) => n.scrollIntoView({ block: 'center' }));
-  await el.click({ force: true });
+  if (JS_CLICK) await el.evaluate((n) => n.click());
+  else await el.click({ force: true });
 }
 const click = tap;
 
@@ -67,6 +78,7 @@ export async function autoplay(page, plan = {}) {
     const sub = s.sub || {};
     switch (s.type) {
       case 'story':
+      case 'levelUp':
       case 'chapterEnd':
         await click(page, '[data-act=next]');
         break;
@@ -114,6 +126,7 @@ export async function autoplay(page, plan = {}) {
         } else if (ph === 'pickTarget') await click(page, '[data-act=target]:not([disabled])');
         else if (ph === 'heroRoll' || ph === 'monsterRoll') await roll(page);
         else if (ph === 'shieldAsk') await click(page, '[data-act=shield][data-yes="1"]');
+        else if (ph === 'shellAsk') { log.shell = (log.shell || 0) + 1; await click(page, '[data-act=shell][data-yes="1"]'); }
         else if (ph === 'note') {
           log.notes++;
           await click(page, '[data-act=fightNext]');

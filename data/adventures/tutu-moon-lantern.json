@@ -8,15 +8,15 @@
   "speakers": {
     "tutu": {
       "name": "Tutu",
-      "art": "art/tutu-glow.svg"
+      "art": "art/tutu-glow.webp"
     },
     "king": {
       "name": "Goblin King",
-      "art": "art/mon-king.svg"
+      "art": "art/mon-king.webp"
     },
     "hedgehog": {
       "name": "Mrs Prickles",
-      "art": "art/hedgehog.svg"
+      "art": "art/hedgehog.webp"
     }
   },
   "rescue": {
@@ -60,7 +60,7 @@
   "monsters": {
     "bat": {
       "name": "Bramble Bat",
-      "art": "art/mon-bat.svg",
+      "art": "art/mon-bat.webp",
       "rank": "weak",
       "health": 1,
       "stats": {
@@ -77,7 +77,7 @@
     },
     "grabber": {
       "name": "Goblin Grabber",
-      "art": "art/mon-grabber.svg",
+      "art": "art/mon-grabber.webp",
       "rank": "normal",
       "health": 2,
       "stats": {
@@ -99,7 +99,7 @@
     },
     "king": {
       "name": "Goblin King Grumbletoes",
-      "art": "art/mon-king.svg",
+      "art": "art/mon-king.webp",
       "rank": "boss",
       "health": 4,
       "stats": {
@@ -120,7 +120,6 @@
       "type": "story",
       "chapter": 1,
       "title": "A Star in the Water Bowl",
-      "art": "art/a1-garden.svg",
       "readAloud": [
         "It is late at night. Everyone is fast asleep. Suddenly — *ZOOM!* — something tiny and bright falls from the sky… and lands right in Tutu's water bowl. *Splash!*",
         "Tutu drinks the glowing water. *Slurp, slurp.* Then he opens his mouth and says… \"Hello! WOW! I can TALK!\""
@@ -132,7 +131,6 @@
       "type": "talk",
       "chapter": 1,
       "title": "The Moon Is Missing",
-      "art": "art/a1-tower.svg",
       "speaker": "tutu",
       "readAloud": [
         "Tutu looks up at the sky and his ears go flat."
@@ -180,7 +178,6 @@
       "type": "story",
       "chapter": 1,
       "title": "Follow That Nose",
-      "art": "art/a1-bin.svg",
       "readAloud": [
         "Tutu puts his nose on the ground. *Sniff, sniff, sniff.* \"This way!\" he shouts, and runs off. You follow him around the corner… to the baker's rubbish bin.",
         "Tutu is eating an old sausage. \"Mmm. Wrong smell,\" he says. \"But a GOOD smell.\""
@@ -204,22 +201,22 @@
         "prompt": "Which footprint is the goblin's?",
         "options": [
           {
-            "art": "art/foot-dog.svg",
+            "art": "art/foot-dog.webp",
             "label": "Paw",
             "reaction": "That's Tutu's! He walked in a circle."
           },
           {
-            "art": "art/foot-cat.svg",
+            "art": "art/foot-cat.webp",
             "label": "Little paw",
             "reaction": "Meow! That's the neighbour's cat."
           },
           {
-            "art": "art/foot-bird.svg",
+            "art": "art/foot-bird.webp",
             "label": "Skinny foot",
             "reaction": "Tweet! A bird walked here."
           },
           {
-            "art": "art/foot-goblin.svg",
+            "art": "art/foot-goblin.webp",
             "label": "Three long toes",
             "correct": true
           }
@@ -238,7 +235,6 @@
       "type": "story",
       "chapter": 1,
       "title": "Whisper Woods",
-      "art": "art/a1-woods.svg",
       "readAloud": [
         "The trees in Whisper Woods go *shhhh, shhhh* in the wind. Glowing mushrooms light the path."
       ],
@@ -432,7 +428,6 @@
       "type": "talk",
       "chapter": 2,
       "title": "Tutu's Big Ears",
-      "art": "art/a1-camp.svg",
       "speaker": "tutu",
       "readAloud": [
         "You creep up to the goblin camp. Suddenly Tutu's ears go straight up."
@@ -705,5 +700,6 @@
       "next": "c2-1"
     }
   },
-  "startCoinsPerHero": 5
+  "startCoinsPerHero": 5,
+  "background": "art/bg-a1.webp"
 }

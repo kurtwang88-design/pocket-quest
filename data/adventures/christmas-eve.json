@@ -1,0 +1,1277 @@
+{
+  "id": "christmas-eve",
+  "title": "Tutu's Christmas Eve",
+  "start": "c1-1",
+  "background": "art/bg-a4.webp",
+  "allies": [
+    "tutu"
+  ],
+  "startCoinsPerHero": 5,
+  "buddy": {
+    "id": "pepper",
+    "name": "Pepper",
+    "art": "art/buddy-pepper.webp"
+  },
+  "speakers": {
+    "tutu": {
+      "name": "Tutu",
+      "art": "art/tutu-brave.webp"
+    },
+    "pepper": {
+      "name": "Pepper",
+      "art": "art/buddy-pepper.webp"
+    },
+    "penguinPete": {
+      "name": "Penguin Pete",
+      "art": "art/npc-penguinpete.webp"
+    },
+    "mrsClaus": {
+      "name": "Mrs Claus",
+      "art": "art/npc-mrsclaus.webp"
+    },
+    "gingerbreadMan": {
+      "name": "Gingerbread Man",
+      "art": "art/npc-gingerbread.webp"
+    },
+    "holly": {
+      "name": "Head Elf Holly",
+      "art": "art/npc-holly.webp"
+    },
+    "mrFrosty": {
+      "name": "Mr Frosty",
+      "art": "art/npc-mrfrosty.webp"
+    },
+    "grumpkin": {
+      "name": "Grumpkin",
+      "art": "art/mon-grumpkin.webp"
+    }
+  },
+  "tracker": [
+    {
+      "id": "bells",
+      "label": "Jingle Bells",
+      "color": "#ffc93c",
+      "icon": "🔔"
+    },
+    {
+      "id": "sack",
+      "label": "Santa's Sack",
+      "color": "#e8505b",
+      "icon": "🎁"
+    }
+  ],
+  "rescue": {
+    "title": "Pepper to the rescue!",
+    "text": "Pepper nuzzles everyone with her warm, fuzzy nose, and everybody gets up laughing!"
+  },
+  "tutuLines": [
+    "\"Is this snow? It's like cold sugar!\"",
+    "\"Ho ho ho! That's dog for 'go away'!\"",
+    "\"I'm guarding Christmas!\"",
+    "\"Grrr… is that a gingerbread? Can I eat it after?\"",
+    "\"My nose is cold but my heart is BRAVE.\""
+  ],
+  "tutuHit": "Tutu tugs its scarf!",
+  "tutuMiss": "Tutu catches a snowflake on his tongue instead.",
+  "stickers": {
+    "a4s1": {
+      "name": "Midnight Woof",
+      "emoji": "🐾",
+      "color": "#4a5fa8"
+    },
+    "a4s2": {
+      "name": "Snow Slider",
+      "emoji": "🛷",
+      "color": "#3a9be0"
+    },
+    "a4s3": {
+      "name": "Gingerbread Guard",
+      "emoji": "🍪",
+      "color": "#ff8a3d"
+    },
+    "a4s4": {
+      "name": "Elf Graduate",
+      "emoji": "🧝",
+      "color": "#4cb860"
+    },
+    "a4s5": {
+      "name": "Ice Skater",
+      "emoji": "⛸️",
+      "color": "#7b6cf6"
+    },
+    "a4s6": {
+      "name": "Bell Finder",
+      "emoji": "🔔",
+      "color": "#ffc93c"
+    },
+    "a4s7": {
+      "name": "Christmas Hero",
+      "emoji": "🎄",
+      "color": "#e8505b"
+    }
+  },
+  "monsters": {
+    "snowballImp": {
+      "name": "Snowball Imp",
+      "art": "art/mon-snowballimp.webp",
+      "rank": "weak",
+      "health": 1,
+      "stats": {
+        "melee": 0,
+        "ranged": 1,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Snowball Throw",
+        "stat": "ranged"
+      },
+      "defeated": "The imp squeaks, rolls into a snowball and rolls away."
+    },
+    "snowGoblin": {
+      "name": "Snow Goblin",
+      "art": "art/mon-snowgoblin.webp",
+      "rank": "normal",
+      "health": 2,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Icicle Poke",
+        "stat": "melee"
+      },
+      "defeated": "The snow goblin slips on its own ice and slides away. Wheee!"
+    },
+    "gumdrop": {
+      "name": "Frosty Gumdrop",
+      "art": "art/mon-gumdrop.webp",
+      "rank": "normal",
+      "health": 2,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Sticky Bounce",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "snackSnatch",
+        "name": "Snack Snatch",
+        "text": "Mmm, crumbs!"
+      },
+      "defeated": "The gumdrop bounces off into the snow. Boing, boing, boing!"
+    },
+    "iceKnight": {
+      "name": "Ice Knight",
+      "art": "art/mon-iceknight.webp",
+      "rank": "champion",
+      "health": 3,
+      "armorFixed": 5,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 0
+      },
+      "attack": {
+        "name": "Frosty Sword",
+        "stat": "melee"
+      },
+      "defeated": "The Ice Knight melts into a puddle, which waves goodbye."
+    },
+    "frostWolf": {
+      "name": "Frost Wolf",
+      "art": "art/mon-frostwolf.webp",
+      "rank": "champion",
+      "health": 3,
+      "armorFixed": 5,
+      "stats": {
+        "melee": 2,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 0
+      },
+      "attack": {
+        "name": "Chilly Chomp",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "pinch",
+        "name": "Pinch!",
+        "text": "Brrr! Cold paws!"
+      },
+      "defeated": "The Frost Wolf howls, then runs off to play in the snow."
+    },
+    "grumpkin": {
+      "name": "Grumpkin the Frost Troll",
+      "art": "art/mon-grumpkin.webp",
+      "rank": "boss",
+      "health": 5,
+      "armorFixed": 6,
+      "stats": {
+        "melee": 3,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 0
+      },
+      "attack": {
+        "name": "Frosty Stomp",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "smokePuff",
+        "name": "Blizzard",
+        "text": "WHOOSH! A blizzard hides him!"
+      },
+      "defeated": "\"Stop! STOP! …Nobody EVER gave me a present.\""
+    }
+  },
+  "scenes": {
+    "c1-1": {
+      "type": "story",
+      "chapter": 1,
+      "title": "The Stroke of Midnight",
+      "readAloud": [
+        "It's Christmas Eve. The tree is twinkling, the stockings are hung, and everyone is asleep… except Tutu. *Bong… bong… bong…* the clock strikes midnight.",
+        "Tutu sits up, opens his mouth, and says…"
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "Wake up! Wake up! It's MIDNIGHT ON CHRISTMAS EVE! I can TALK!"
+        }
+      ],
+      "gmNote": "Explain the old folk tale: at midnight on Christmas Eve, animals can talk until morning.",
+      "next": "c1-2"
+    },
+    "c1-2": {
+      "type": "story",
+      "chapter": 1,
+      "title": "Crash in the Garden",
+      "readAloud": [
+        "*CRASH!* Something lands in the snowy garden. It's a tiny reindeer with a red scarf, sitting in a snowdrift with her antlers all wonky."
+      ],
+      "says": [
+        {
+          "who": "pepper",
+          "text": "Ow. Hello. I'm Pepper, the littlest reindeer. Someone stole Santa's sack of presents AND our jingle bells! Without our bells, we can't fly. Santa sent me to find help!"
+        }
+      ],
+      "next": "c1-3"
+    },
+    "c1-3": {
+      "type": "talk",
+      "chapter": 1,
+      "title": "Pepper Explains",
+      "speaker": "pepper",
+      "lines": [
+        "The thief left big, cold footprints. Brrr. They lead toward the Snowy Hill.",
+        "If we don't get the bells and the sack back by sunrise… no presents for anyone this year!",
+        "Can I come with you? I can't fly, but I'm very good at cheering!"
+      ],
+      "effects": [
+        {
+          "buddy": "pepper"
+        }
+      ],
+      "next": "c1-4"
+    },
+    "c1-4": {
+      "type": "choice",
+      "chapter": 1,
+      "title": "Pack Your Bag",
+      "who": "each",
+      "store": "item",
+      "readAloud": [
+        "Before you go, each hero can take one thing in their bag."
+      ],
+      "prompt": "pick one thing for your bag!",
+      "gmNote": "Pepper suggests the lantern, \"because it's dark at night\".",
+      "options": [
+        {
+          "icon": "🪢",
+          "label": "Rope",
+          "value": "rope"
+        },
+        {
+          "icon": "🍪",
+          "label": "Snack",
+          "value": "snack"
+        },
+        {
+          "icon": "🏮",
+          "label": "Lantern",
+          "value": "lantern"
+        }
+      ],
+      "next": "c1-shop"
+    },
+    "c1-shop": {
+      "type": "shop",
+      "chapter": 1,
+      "title": "Penguin Pete's Ice Shop",
+      "speaker": "penguinPete",
+      "says": [
+        {
+          "who": "penguinPete",
+          "text": "Brrr-illiant evening! I'm Penguin Pete. Swords, shields and cosy vests, all a bit frosty!"
+        }
+      ],
+      "stock": [
+        "dagger",
+        "club",
+        "vest",
+        "shield"
+      ],
+      "doneLabel": "Thanks, Pete! ▶",
+      "next": "c1-5"
+    },
+    "c1-5": {
+      "type": "puzzle",
+      "chapter": 1,
+      "title": "Pepper's Bells",
+      "gmRead": "Pepper had 8 jingle bells on her harness. Count how many are left.",
+      "puzzle": {
+        "kind": "count",
+        "prompt": "How many bells are left?",
+        "emoji": "🔔",
+        "n": 3,
+        "max": 10
+      },
+      "solveText": "Three! Five are missing. We have to find them!",
+      "next": "c1-6"
+    },
+    "c1-6": {
+      "type": "magicWord",
+      "chapter": 1,
+      "title": "SNOW",
+      "word": "SNOW",
+      "picture": "art/word-snow.webp",
+      "successText": [
+        "As you read it, snow starts to fall, soft and sparkly."
+      ],
+      "next": "c1-7"
+    },
+    "c1-7": {
+      "type": "fight",
+      "chapter": 1,
+      "title": "Snowball Imps",
+      "readAloud": [
+        "*Pff! Pff!* Snowballs fly out of the bushes. Little round imps made of snow are giggling at you!"
+      ],
+      "roster": {
+        "1": [
+          "snowballImp",
+          "snowballImp"
+        ],
+        "2": [
+          "snowballImp",
+          "snowballImp",
+          "snowballImp"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "text": [
+          "The imps roll away. Pepper points with her nose: 'Footprints! Up the hill!'"
+        ],
+        "effects": [
+          {
+            "coins": 1
+          }
+        ]
+      },
+      "next": "c1-end"
+    },
+    "c1-end": {
+      "type": "chapterEnd",
+      "chapter": 1,
+      "title": "Chapter 1: Midnight Woof",
+      "sticker": "a4s1",
+      "text": "Chapter 1 done! Up the Snowy Hill next.",
+      "next": "c2-1"
+    },
+    "c2-1": {
+      "type": "story",
+      "chapter": 2,
+      "title": "Cold Sugar",
+      "readAloud": [
+        "The hill is covered in deep, fluffy snow. Tutu takes a big bite."
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "Mmm! Snow is cold sugar! *CHOMP!* …OW! Brain freeze! My brain is FROZEN!"
+        },
+        {
+          "who": "pepper",
+          "text": "Snow is just frozen water, silly."
+        }
+      ],
+      "gmNote": "Tutu's silly mistake #1.",
+      "next": "c2-2"
+    },
+    "c2-2": {
+      "type": "puzzle",
+      "chapter": 2,
+      "title": "The Ornament Trail",
+      "gmRead": "Shiny ornaments hang on the trees along the path. Red ball, gold star, red ball, gold star, red ball…?",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "Which ornament comes next?",
+        "sequence": [
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "star",
+            "color": "yellow"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          },
+          {
+            "shape": "star",
+            "color": "yellow"
+          },
+          {
+            "shape": "circle",
+            "color": "red"
+          }
+        ],
+        "options": [
+          {
+            "shape": "star",
+            "color": "yellow",
+            "label": "Yellow star",
+            "correct": true
+          },
+          {
+            "shape": "circle",
+            "color": "red",
+            "label": "Red circle"
+          },
+          {
+            "shape": "triangle",
+            "color": "green",
+            "label": "Green triangle"
+          }
+        ]
+      },
+      "solveText": "The ornaments twinkle and point the way up the hill.",
+      "next": "c2-3"
+    },
+    "c2-3": {
+      "type": "magicWord",
+      "chapter": 2,
+      "title": "FAST",
+      "word": "FAST",
+      "picture": "art/word-fast.webp",
+      "successText": [
+        "You find an old wooden sledge at the top of the hill!"
+      ],
+      "next": "c2-4"
+    },
+    "c2-4": {
+      "type": "test",
+      "chapter": 2,
+      "title": "Sled Down the Hill",
+      "testName": "Sled Down the Hill",
+      "readAloud": [
+        "Everyone hops on the sledge. Hold on tight!"
+      ],
+      "statChoice": [
+        "ranged",
+        "melee"
+      ],
+      "statLabels": {
+        "ranged": "Steer the sledge",
+        "melee": "Hold on tight"
+      },
+      "items": {
+        "rope": {
+          "label": "Tie yourself on!"
+        }
+      },
+      "difficulty": 5,
+      "mode": "each",
+      "success": {
+        "text": "Wheeeee! You zoom down the hill and land perfectly!"
+      },
+      "fail": {
+        "text": "Wheeee… WHUMP! You land headfirst in a snowman. He doesn't mind. 'Merry Christmas!' he says."
+      },
+      "next": "c2-5"
+    },
+    "c2-5": {
+      "type": "fight",
+      "chapter": 2,
+      "title": "Snow Goblins",
+      "readAloud": [
+        "At the bottom of the hill, goblins made of snow jump out, waving icicles."
+      ],
+      "roster": {
+        "1": [
+          "snowGoblin",
+          "snowballImp"
+        ],
+        "2": [
+          "snowGoblin",
+          "snowGoblin",
+          "snowballImp"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "text": [
+          "The goblins slide away on their bellies. One drops a shiny coin from a snowman's button."
+        ],
+        "effects": [
+          {
+            "coins": 1
+          }
+        ]
+      },
+      "next": "c2-end"
+    },
+    "c2-end": {
+      "type": "chapterEnd",
+      "chapter": 2,
+      "title": "Chapter 2: The Snowy Hill",
+      "sticker": "a4s2",
+      "text": "Chapter 2 done! Something smells like gingerbread…",
+      "next": "c3-1"
+    },
+    "c3-1": {
+      "type": "story",
+      "chapter": 3,
+      "title": "The Frozen Fountain",
+      "readAloud": [
+        "You find a village where every house is made of gingerbread, with icing on the roofs and candy-cane lamp posts. But the gumdrop fountain in the square is frozen solid, and the gingerbread people are hiding."
+      ],
+      "says": [
+        {
+          "who": "mrsClaus",
+          "text": "Oh, thank goodness, heroes! Frosty gumdrops froze our fountain. They're working for Grumpkin, the Frost Troll. HE took Santa's sack!"
+        }
+      ],
+      "gmNote": "Mrs Claus is a cheerful lady with a cocoa cart.",
+      "next": "c3-2"
+    },
+    "c3-2": {
+      "type": "puzzle",
+      "chapter": 3,
+      "title": "Fix the Gingerbread Windows",
+      "gmRead": "The frost cracked the candy windows. Put each candy in the window with the same shape.",
+      "puzzle": {
+        "kind": "match",
+        "prompt": "Same shape!",
+        "pieces": [
+          {
+            "id": "lolly",
+            "label": "Lolly",
+            "art": "art/pz-a4-lolly.webp",
+            "slot": "circle"
+          },
+          {
+            "id": "choc",
+            "label": "Choc",
+            "art": "art/pz-a4-choc.webp",
+            "slot": "square"
+          },
+          {
+            "id": "star",
+            "label": "Cookie",
+            "art": "art/pz-a4-star.webp",
+            "slot": "star"
+          }
+        ],
+        "slots": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "shape": "circle"
+          },
+          {
+            "id": "square",
+            "label": "Square",
+            "shape": "square"
+          },
+          {
+            "id": "star",
+            "label": "Star",
+            "shape": "star"
+          }
+        ]
+      },
+      "solveText": "*Click, click, click!* The windows are fixed. The gingerbread people peek out and cheer!",
+      "next": "c3-3"
+    },
+    "c3-3": {
+      "type": "story",
+      "chapter": 3,
+      "title": "Tutu and the Gingerbread House",
+      "readAloud": [
+        "Tutu is licking the gingerbread house."
+      ],
+      "says": [
+        {
+          "who": "gingerbreadMan",
+          "text": "Excuse me, that's my HOUSE."
+        },
+        {
+          "who": "tutu",
+          "text": "Sorry. It's just… very delicious."
+        }
+      ],
+      "next": "c3-4"
+    },
+    "c3-4": {
+      "type": "magicWord",
+      "chapter": 3,
+      "title": "HOT",
+      "word": "HOT",
+      "picture": "art/word-hot.webp",
+      "successText": [
+        "Mrs Claus pours hot cocoa on the fountain. *Sssss!* The ice starts to melt… and out jump the frosty gumdrops!"
+      ],
+      "next": "c3-5"
+    },
+    "c3-5": {
+      "type": "fight",
+      "chapter": 3,
+      "title": "The Frosty Gumdrop Gang",
+      "roster": {
+        "1": [
+          "gumdrop",
+          "snowballImp"
+        ],
+        "2": [
+          "gumdrop",
+          "gumdrop",
+          "snowballImp"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "says": [
+          {
+            "who": "mrsClaus",
+            "text": "Thank you! But listen: Grumpkin's castle is guarded by Ice Knights. Ordinary swords bounce right off them. You'll need **Workshop Magic**. Go to the Elves' Toy Workshop!"
+          }
+        ],
+        "effects": [
+          {
+            "coins": 2
+          }
+        ]
+      },
+      "next": "c3-merchant"
+    },
+    "c3-merchant": {
+      "type": "shop",
+      "chapter": 3,
+      "title": "Mrs Claus's Cocoa Cart",
+      "speaker": "mrsClaus",
+      "says": [
+        {
+          "who": "mrsClaus",
+          "text": "Magic cocoa! One mug heals you right up. Three coins."
+        }
+      ],
+      "stock": [
+        "potion"
+      ],
+      "next": "c3-end"
+    },
+    "c3-end": {
+      "type": "chapterEnd",
+      "chapter": 3,
+      "title": "Chapter 3: Gingerbread Village",
+      "sticker": "a4s3",
+      "text": "Chapter 3 done! Next: school at the Elves' Toy Workshop!",
+      "next": "c4-1"
+    },
+    "c4-1": {
+      "type": "story",
+      "chapter": 4,
+      "title": "Apprentice Elves",
+      "readAloud": [
+        "The Toy Workshop is warm and noisy: hammers go *tap tap*, saws go *zzz zzz*, and music is playing. A tall elf with a clipboard looks you up and down."
+      ],
+      "says": [
+        {
+          "who": "holly",
+          "text": "New apprentices! Wonderful! Today you'll learn to make Workshop Magic. But first, CLASSES!"
+        },
+        {
+          "who": "tutu",
+          "text": "Classes? Is there LUNCH?"
+        }
+      ],
+      "next": "c4-2"
+    },
+    "c4-2": {
+      "type": "puzzle",
+      "chapter": 4,
+      "title": "Class 1: Wrapping",
+      "gmRead": "Wrap each present in the box with the same shape.",
+      "puzzle": {
+        "kind": "match",
+        "prompt": "Same shape!",
+        "pieces": [
+          {
+            "id": "ball",
+            "label": "Ball",
+            "art": "art/pz-a4-ball.webp",
+            "slot": "circle"
+          },
+          {
+            "id": "teddy",
+            "label": "Teddy",
+            "art": "art/pz-a4-teddy.webp",
+            "slot": "square"
+          },
+          {
+            "id": "kite",
+            "label": "Kite",
+            "art": "art/pz-a4-kite.webp",
+            "slot": "triangle"
+          }
+        ],
+        "slots": [
+          {
+            "id": "square",
+            "label": "Square box",
+            "shape": "square"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle box",
+            "shape": "triangle"
+          },
+          {
+            "id": "circle",
+            "label": "Circle box",
+            "shape": "circle"
+          }
+        ]
+      },
+      "solveText": "Beautiful wrapping! Holly gives you a gold star sticker.",
+      "next": "c4-3"
+    },
+    "c4-3": {
+      "type": "puzzle",
+      "chapter": 4,
+      "title": "Class 2: Toy-Making",
+      "gmRead": "The toy train needs its carriages in the right order: red, blue, red, blue, red…?",
+      "puzzle": {
+        "kind": "pattern",
+        "prompt": "Which carriage comes next?",
+        "sequence": [
+          {
+            "shape": "square",
+            "color": "red"
+          },
+          {
+            "shape": "circle",
+            "color": "blue"
+          },
+          {
+            "shape": "square",
+            "color": "red"
+          },
+          {
+            "shape": "circle",
+            "color": "blue"
+          },
+          {
+            "shape": "square",
+            "color": "red"
+          }
+        ],
+        "options": [
+          {
+            "shape": "circle",
+            "color": "blue",
+            "label": "Blue circle",
+            "correct": true
+          },
+          {
+            "shape": "square",
+            "color": "red",
+            "label": "Red square"
+          },
+          {
+            "shape": "star",
+            "color": "yellow",
+            "label": "Yellow star"
+          }
+        ]
+      },
+      "solveText": "*Choo choo!* The toy train rolls off the table and round the room!",
+      "next": "c4-4"
+    },
+    "c4-4": {
+      "type": "story",
+      "chapter": 4,
+      "title": "Lunch with the Elves",
+      "readAloud": [
+        "At lunchtime, the elves eat cookies at a long table. Tutu is given a very important job: Official Cookie Tester."
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "*Crunch.* Tested. *Crunch.* Tested. *Crunch crunch crunch.* …I have tested ALL of them. They are all good."
+        },
+        {
+          "who": "holly",
+          "text": "TUTU!"
+        }
+      ],
+      "gmNote": "Tutu's silly mistake #2.",
+      "next": "c4-5"
+    },
+    "c4-5": {
+      "type": "choice",
+      "chapter": 4,
+      "title": "The Final Test: Make a Toy",
+      "who": "each",
+      "readAloud": [
+        "For your final test, each apprentice makes one toy for someone who has never had a present before."
+      ],
+      "prompt": "which toy will you make?",
+      "options": [
+        {
+          "icon": "🧸",
+          "label": "A teddy bear",
+          "value": "teddy"
+        },
+        {
+          "icon": "🧣",
+          "label": "A cosy scarf",
+          "value": "scarf"
+        },
+        {
+          "icon": "🎲",
+          "label": "A spinning top",
+          "value": "top"
+        }
+      ],
+      "next": "c4-6"
+    },
+    "c4-6": {
+      "type": "magicWord",
+      "chapter": 4,
+      "title": "MAKE",
+      "word": "MAKE",
+      "picture": "art/word-make.webp",
+      "successText": [
+        "You say it together, and the toys glow with sparkly light!"
+      ],
+      "next": "c4-7"
+    },
+    "c4-7": {
+      "type": "levelUp",
+      "chapter": 4,
+      "title": "Workshop Magic!",
+      "readAloud": [
+        "Holly taps every hero's sword and staff with a silver hammer. *Ting! Ting!* They start to twinkle. 'Twinkle Magic! Now your attacks are extra strong, even against Ice Knights!'"
+      ],
+      "grants": [
+        {
+          "kind": "attackBonus",
+          "value": 1,
+          "label": "Twinkle Magic: +1 to every attack"
+        }
+      ],
+      "gmNote": "Show the kids the new ✨ chip on their attacks. From now on, enemies have shield numbers.",
+      "next": "c4-end",
+      "art": "art/lvl-a4.webp"
+    },
+    "c4-end": {
+      "type": "chapterEnd",
+      "chapter": 4,
+      "title": "Chapter 4: Elf Workshop School",
+      "sticker": "a4s4",
+      "text": "Chapter 4 done! You're real Workshop Elves now.",
+      "next": "c5-1",
+      "effects": [
+        {
+          "coins": 1
+        }
+      ]
+    },
+    "c5-1": {
+      "type": "story",
+      "chapter": 5,
+      "title": "The Long Bridge",
+      "readAloud": [
+        "A long, sparkly bridge made of ice leads up to a mountain. At the top, a castle made of icicles glitters in the moonlight. Two Ice Knights stand guard on the bridge."
+      ],
+      "says": [
+        {
+          "who": "pepper",
+          "text": "That's Grumpkin's castle! My bells must be in there!"
+        }
+      ],
+      "next": "c5-2"
+    },
+    "c5-2": {
+      "type": "magicWord",
+      "chapter": 5,
+      "title": "SLIDE",
+      "word": "SLIDE",
+      "picture": "art/word-slide.webp",
+      "successText": [
+        "Everyone gets ready to slide across the slippery bridge!"
+      ],
+      "next": "c5-3"
+    },
+    "c5-3": {
+      "type": "test",
+      "chapter": 5,
+      "title": "The Slippery Bridge",
+      "testName": "The Slippery Bridge",
+      "stat": "ranged",
+      "statLabels": {
+        "ranged": "Balance"
+      },
+      "skills": [
+        "sneaky"
+      ],
+      "items": {
+        "rope": {
+          "label": "Rope"
+        }
+      },
+      "difficulty": 5,
+      "mode": "each",
+      "success": {
+        "text": "You glide across like a skater!"
+      },
+      "fail": {
+        "text": "Whoops! You slip and slide all the way across on your tummy. Fast, though!"
+      },
+      "gmNote": "After the rolls, Tutu says: \"I'm a natural on ice!\" *(He is not. He slides into a snowbank.)*",
+      "next": "c5-4"
+    },
+    "c5-4": {
+      "type": "fight",
+      "chapter": 5,
+      "title": "Ice Knights",
+      "gmRead": "Look at their shields! You need that number or more. Good thing you have Twinkle Magic!",
+      "roster": {
+        "1": [
+          "iceKnight",
+          "snowGoblin"
+        ],
+        "2": [
+          "iceKnight",
+          "iceKnight",
+          "snowGoblin"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "text": [
+          "The Ice Knights melt into puddles. One puddle waves goodbye."
+        ],
+        "effects": [
+          {
+            "coins": 2
+          }
+        ]
+      },
+      "next": "c5-end"
+    },
+    "c5-end": {
+      "type": "chapterEnd",
+      "chapter": 5,
+      "title": "Chapter 5: The Ice Bridge",
+      "sticker": "a4s5",
+      "text": "Chapter 5 done! The castle gates are next.",
+      "next": "c6-1"
+    },
+    "c6-1": {
+      "type": "story",
+      "chapter": 6,
+      "title": "The Cage of Ice",
+      "readAloud": [
+        "Inside the gates, you find an ice cage hanging from the ceiling, and inside it, five shiny jingle bells! A snowman with a carrot nose sits by the door with a basket."
+      ],
+      "says": [
+        {
+          "who": "mrFrosty",
+          "text": "Psst! I'm Mr Frosty. I don't like Grumpkin's grumpiness. I sell potions, three coins each. And the cage opens with ice keys!"
+        }
+      ],
+      "next": "c6-merchant"
+    },
+    "c6-merchant": {
+      "type": "shop",
+      "chapter": 6,
+      "title": "Mr Frosty's Basket",
+      "speaker": "mrFrosty",
+      "stock": [
+        "potion"
+      ],
+      "next": "c6-2"
+    },
+    "c6-2": {
+      "type": "puzzle",
+      "chapter": 6,
+      "title": "The Ice Keys",
+      "gmRead": "Each ice key fits a lock with the same shape. Can you open the cage?",
+      "puzzle": {
+        "kind": "match",
+        "prompt": "Same shape!",
+        "pieces": [
+          {
+            "id": "round",
+            "label": "Round key",
+            "art": "art/pz-a4-key-circle.webp",
+            "slot": "circle"
+          },
+          {
+            "id": "tri",
+            "label": "Triangle key",
+            "art": "art/pz-a4-key-triangle.webp",
+            "slot": "triangle"
+          },
+          {
+            "id": "star",
+            "label": "Star key",
+            "art": "art/pz-a4-key-star.webp",
+            "slot": "star"
+          },
+          {
+            "id": "diamond",
+            "label": "Diamond key",
+            "art": "art/pz-a4-key-diamond.webp",
+            "slot": "diamond"
+          }
+        ],
+        "slots": [
+          {
+            "id": "star",
+            "label": "Star lock",
+            "shape": "star"
+          },
+          {
+            "id": "circle",
+            "label": "Circle lock",
+            "shape": "circle"
+          },
+          {
+            "id": "diamond",
+            "label": "Diamond lock",
+            "shape": "diamond"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle lock",
+            "shape": "triangle"
+          }
+        ]
+      },
+      "solveText": "*Clunk!* The cage opens. *Jingle jingle!* Pepper's bells fly back onto her harness!",
+      "effects": [
+        {
+          "flag": "bells"
+        }
+      ],
+      "next": "c6-3"
+    },
+    "c6-3": {
+      "type": "story",
+      "chapter": 6,
+      "title": "The Other Handsome Dog",
+      "readAloud": [
+        "Tutu suddenly growls at the shiny ice wall."
+      ],
+      "says": [
+        {
+          "who": "tutu",
+          "text": "There's ANOTHER dog in here! A very handsome one!"
+        },
+        {
+          "who": "pepper",
+          "text": "Tutu… that's your reflection."
+        },
+        {
+          "who": "tutu",
+          "text": "…He's still very handsome."
+        }
+      ],
+      "gmNote": "Tutu's silly mistake #3.",
+      "next": "c6-4"
+    },
+    "c6-4": {
+      "type": "magicWord",
+      "chapter": 6,
+      "title": "OPEN",
+      "word": "OPEN",
+      "picture": "art/word-open.webp",
+      "successText": [
+        "The big doors to the throne room creak open… but a Frost Wolf and an Ice Knight jump out!"
+      ],
+      "next": "c6-5"
+    },
+    "c6-5": {
+      "type": "fight",
+      "chapter": 6,
+      "title": "Guards of the Throne Room",
+      "roster": {
+        "1": [
+          "frostWolf",
+          "snowGoblin"
+        ],
+        "2": [
+          "frostWolf",
+          "iceKnight",
+          "snowGoblin"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "victory": {
+        "says": [
+          {
+            "who": "pepper",
+            "text": "*Jingle jingle!* I can feel my magic coming back! Now… Santa's sack!"
+          }
+        ],
+        "effects": [
+          {
+            "coins": 1
+          }
+        ]
+      },
+      "next": "c6-end"
+    },
+    "c6-end": {
+      "type": "chapterEnd",
+      "chapter": 6,
+      "title": "Chapter 6: The Ice Castle Gates",
+      "sticker": "a4s6",
+      "text": "Chapter 6 done! Grumpkin's throne room is just ahead.",
+      "next": "c7-1"
+    },
+    "c7-1": {
+      "type": "story",
+      "chapter": 7,
+      "title": "Grumpkin",
+      "readAloud": [
+        "On a throne of ice sits a big, shaggy, blue troll with frost in his beard. He's sitting on Santa's big red sack, hugging it."
+      ],
+      "says": [
+        {
+          "who": "grumpkin",
+          "text": "MINE! Every year, everyone gets presents. Everyone except ME! So this year, ALL the presents are mine!"
+        }
+      ],
+      "gmNote": "Grumpkin sounds grumpy but a little bit sad underneath.",
+      "next": "c7-2"
+    },
+    "c7-2": {
+      "type": "fight",
+      "chapter": 7,
+      "title": "Grumpkin the Frost Troll",
+      "readAloud": [
+        "Tutu: \"You're very big. But I'm very… fluffy. Let's go!\""
+      ],
+      "roster": {
+        "1": [
+          "grumpkin"
+        ],
+        "2": [
+          "grumpkin",
+          "iceKnight",
+          "snowGoblin"
+        ]
+      },
+      "allies": [
+        "tutu"
+      ],
+      "giveUp": {
+        "type": "grumpkin",
+        "atHp": 2,
+        "text": "\"Stop! STOP! …Nobody EVER gave me a present.\""
+      },
+      "next": "c7-3"
+    },
+    "c7-3": {
+      "type": "talk",
+      "chapter": 7,
+      "title": "Nobody Ever Gave Me a Present",
+      "speaker": "grumpkin",
+      "lines": [
+        "*Sniff.* Every Christmas, I watch the sleigh fly over my castle.",
+        "It never stops here. Not once.",
+        "I just wanted to know what it feels like… to open a present."
+      ],
+      "next": "c7-4"
+    },
+    "c7-4": {
+      "type": "choice",
+      "chapter": 7,
+      "title": "What Will You Give Grumpkin?",
+      "gmRead": "What do you want to give Grumpkin?",
+      "prompt": "What will you give Grumpkin?",
+      "options": [
+        {
+          "icon": "🎁",
+          "label": "The toy we made at the workshop",
+          "next": "c7-5"
+        },
+        {
+          "icon": "🧣",
+          "label": "My warm scarf",
+          "next": "c7-5"
+        },
+        {
+          "icon": "🐶",
+          "label": "A hug from Tutu",
+          "next": "c7-5"
+        }
+      ]
+    },
+    "c7-5": {
+      "type": "ending",
+      "chapter": 7,
+      "title": "Christmas Morning",
+      "closing": [
+        "Grumpkin opens his present very, very slowly. Then he smiles, a huge, toothy, icy smile, and the whole castle sparkles.",
+        "'My first present ever,' he whispers. 'Thank you.' He gives back Santa's sack and helps you carry it outside.",
+        "*Jingle jingle!* Pepper rises into the sky, pulling a little sled. You fly through the stars and land on the roof of Santa's sleigh. 'Ho ho ho! Well done, heroes!'",
+        "And this year, the sleigh stops at Grumpkin's castle first.",
+        "As the sun comes up, Tutu yawns. 'It's Christmas morning… my talking is almost finished. Merry Christmas. I love you all.' And then Tutu says… 'Woof!'"
+      ],
+      "gmNote": "If you play this on Christmas morning, have a small real present ready 'from Pepper'.",
+      "sticker": "a4s7",
+      "effects": [
+        {
+          "flag": "sack"
+        }
+      ]
+    }
+  }
+}

@@ -27,14 +27,16 @@ export function diceRow(arr, { glowHighest = true, cls = '' } = {}) {
   }).join('')}</div>`;
 }
 
+// Health as hearts (update-spec §8.1.6): full hearts left, white hearts lost; the word is small, for the GM.
 export function boxes(dmg, labels, max = 3) {
-  return `<span class="boxes" aria-label="${max - dmg} of ${max} health">${Array.from({ length: max }, (_, i) =>
-    `<span class="box ${i < dmg ? 'full' : ''}" title="${esc(labels ? labels[i] : '')}"></span>`).join('')}</span>`;
+  const word = dmg > 0 && labels ? labels[Math.min(dmg, max) - 1] : '';
+  return `<span class="boxes hearts" aria-label="${max - dmg} of ${max} health">${Array.from({ length: max }, (_, i) =>
+    `<span class="box ${i >= max - dmg ? 'full' : ''}">${i >= max - dmg ? '🤍' : '❤️'}</span>`).join('')}${word ? `<small class="hp-word">${esc(word)}</small>` : ''}</span>`;
 }
 
 export function monsterBoxes(hp, max) {
-  return `<span class="boxes mbox" aria-label="${hp} of ${max} health">${Array.from({ length: max }, (_, i) =>
-    `<span class="box ${i < hp ? 'hp' : 'lost'}"></span>`).join('')}</span>`;
+  return `<span class="boxes mbox hearts" aria-label="${hp} of ${max} health">${Array.from({ length: max }, (_, i) =>
+    `<span class="box ${i < hp ? 'hp' : 'lost'}">${i < hp ? '❤️' : '🤍'}</span>`).join('')}</span>`;
 }
 
 export function poolIcons(stats) {
@@ -71,4 +73,9 @@ export function shake() {
   el.classList.remove('shake');
   void el.offsetWidth;
   el.classList.add('shake');
+}
+
+// Sticker medal: the 3D sticker picture sits over the emoji, so the emoji shows if the picture is missing.
+export function medal(st, id, cls = '') {
+  return `<div class="medal ${cls}" style="--c:${st.color}"><span>${st.emoji}</span>${id ? `<img class="medal-art" src="art/sticker-${id}.webp" alt="">` : ''}</div>`;
 }
