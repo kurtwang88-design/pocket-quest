@@ -6,11 +6,7 @@ import { balance } from '../tools/balance.mjs';
 
 // Pre-existing solo-hero rosters over the limit, found 10 Dec 2026 (pq-v4.2). Waiting for Kurt's call
 // on tuning them; listed here so a NEW problem still fails the test. Remove a line once it is fixed.
-const KNOWN = new Set([
-  'christmas-eve c5-4 archer', 'christmas-eve c5-4 healer', 'christmas-eve c5-4 wizard',
-  'christmas-eve c6-5 archer', 'christmas-eve c6-5 healer', 'christmas-eve c6-5 wizard',
-  'dragon-jewels d1-6 healer', 'dragon-jewels d2-4 knight', 'dragon-jewels d2-4 archer', 'dragon-jewels d2-4 healer', 'dragon-jewels d2-4 wizard',
-]);
+const KNOWN = new Set([]); // pq-v4.2: solo rosters use weaker monsters; nothing known-bad left
 
 test('fight balance: rescue rates and fight length', () => {
   const rows = balance(5000, 1);

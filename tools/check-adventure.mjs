@@ -49,6 +49,7 @@ if (Object.values(sc).some((s) => s.store === 'teamItem') || ims.length) {
   }
   if (!Object.values(sc).some((s) => s.who === 'team' && s.store === 'teamItem')) errs.push('no "Pack the Team Bag" scene (who: team, store: teamItem)');
 }
+for (const [id, m] of Object.entries(a.monsters || {})) if (m.like && !(a.monsters || {})[m.like]) errs.push(`monster ${id}: like ${m.like} undefined`);
 for (const [id, m] of Object.entries(a.monsters || {})) if (m.special && m.special.id === 'snackSnatch') errs.push(`monster ${id}: snackSnatch was removed in v4.2`);
 for (const [id, m] of Object.entries(a.monsters || {})) for (const k of ['name', 'health', 'stats', 'attack', 'art']) if (m[k] == null) errs.push(`monster ${id}: ${k} missing`);
 if (checkArt) for (const p of arts) if (!existsSync(p)) warn.push(`art missing: ${p}`);

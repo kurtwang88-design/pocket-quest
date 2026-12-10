@@ -56,6 +56,7 @@ Text fields support `*italic*` and `**bold**`. `readAloud`, `readAloud2`, `closi
 ```
 
 - `armorFixed` (champions and bosses): the monster never rolls armor; a hero hits if biggest die + gear ≥ the number. The card shows a shield badge with the number, and the dice tray says "Need 5".
+- `like` (optional): the monster this one is a weaker copy of, e.g. `"grubbleSolo": { "like": "grubble", "health": 3, ... }`. Rules keyed on a monster type (a fight's `giveUp.type`) also match its `like` copies. Use it for one-hero rosters (`roster["1"]`) when a fight is too hard alone; `npm run release` runs the balance test that tells you when.
 - Built-in `special.id` values: `pinch` (the hit hero rolls 1 fewer die on their next attack), `smokePuff` (the first time it is hit, the next attack against it rolls 1 fewer die). **`snackSnatch` was removed in v4.2**: a monster never takes the team item.
 - Weak monsters can be scared off by Tutu's Big Bark (never champions or bosses).
 

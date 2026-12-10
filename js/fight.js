@@ -406,7 +406,7 @@ function damageMonster(run, adv, m, lines) {
     lines.push(def.special.text);
   }
   const g = f.giveUp;
-  if (g && m.type === g.type && m.hp <= g.atHp) {
+  if (g && (m.type === g.type || def.like === g.type) && m.hp <= g.atHp) {
     f.gaveUp = true;
     lines.push(g.text);
     const others = activeMonsters(f).filter((x) => x.uid !== m.uid);

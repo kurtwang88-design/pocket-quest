@@ -136,6 +136,52 @@
         "text": "*POOF!* Grubble hides in a cloud of smoke! The next attack against him rolls 1 fewer die."
       },
       "defeated": "Captain Grubble paddles away in a bathtub."
+    },
+    "littleCrab": {
+      "name": "Little Snappy Crab",
+      "art": "art/mon-crab.webp",
+      "rank": "normal",
+      "health": 2,
+      "stats": {
+        "melee": 1,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Snip Snap",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "pinch",
+        "name": "Pinch!",
+        "text": "Ouch, my finger!"
+      },
+      "defeated": "The crab scuttles away sideways. Sideways is the only way crabs know.",
+      "like": "crab"
+    },
+    "grubbleSolo": {
+      "name": "Captain Grubble",
+      "art": "art/mon-grubble.webp",
+      "rank": "boss",
+      "health": 3,
+      "stats": {
+        "melee": 1,
+        "ranged": 0,
+        "magic": 0,
+        "armor": 2
+      },
+      "attack": {
+        "name": "Hooky Swipe",
+        "stat": "melee"
+      },
+      "special": {
+        "id": "smokePuff",
+        "name": "Smoke Puff",
+        "text": "*POOF!* Grubble hides in a cloud of smoke! The next attack against him rolls 1 fewer die."
+      },
+      "defeated": "Captain Grubble paddles away in a bathtub.",
+      "like": "grubble"
     }
   },
   "scenes": {
@@ -325,7 +371,7 @@
       "gmNote": "If a crab hits, that hero rolls 1 fewer die on their next attack (never fewer than 1).",
       "roster": {
         "1": [
-          "crab"
+          "littleCrab"
         ],
         "2": [
           "crab",
@@ -552,8 +598,7 @@
       "gmNote": "The first time Grubble is hit he hides in smoke (next attack on him: 1 fewer die). He gives up at 1 health.",
       "roster": {
         "1": [
-          "grubble",
-          "deckhand"
+          "grubbleSolo"
         ],
         "2": [
           "grubble",
