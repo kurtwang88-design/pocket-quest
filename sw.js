@@ -1,7 +1,7 @@
 // Pocket Quest service worker: pre-cache every file, cache-first (PRD §11).
 // Bump CACHE_VERSION on every release. The ASSETS list is rewritten by
 // `npm run precache` (tools/update-precache.mjs); do not edit it by hand.
-const CACHE_VERSION = 'pq-v4';
+const CACHE_VERSION = 'pq-v4.1';
 
 // ASSETS-START
 const ASSETS = [

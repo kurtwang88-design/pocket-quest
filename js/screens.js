@@ -14,7 +14,7 @@ export function homeView() {
     : ui.offline === 'unsupported' ? '<span class="badge">Online only</span>'
       : ui.progress && ui.progress.artTotal ? `<span class="badge wait">Downloading pictures ${ui.progress.artCached}/${ui.progress.artTotal}…</span>`
         : '<span class="badge wait">Getting ready…</span>';
-  const firstNote = ui.offline !== true && !S.seenDownloadNote ? '<p class="small first-note">First download is about 30 MB. Please use Wi-Fi. 📶</p>' : '';
+  const firstNote = ui.offline !== true && !S.seenDownloadNote ? '<p class="small first-note">First download is about 5 MB. Wi-Fi is best. 📶</p>' : '';
   if (ui.offline === true && !S.seenDownloadNote) S.seenDownloadNote = true;
   const cont = S.run ? `<button class="btn huge primary" data-act="continue">▶ Continue<small>${esc(S.run.advTitle || '')}</small></button>` : '';
   return `<main class="home">
