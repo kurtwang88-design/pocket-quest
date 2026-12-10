@@ -661,9 +661,13 @@ html, body { overflow-x: clip; }
 .party .boxes.hearts .box { font-size: 11px; width: 14px; text-align: center; overflow: visible; }
 
 /* ---------- pq-v4.2: team bag and item moments (update-spec §1.9) ---------- */
-.bag-chip { position: relative; display: inline-flex; align-items: center; gap: 1px; font-size: 15px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 1px 5px; line-height: 1.2; white-space: nowrap; }
+.bag-chip { font: inherit; color: inherit; cursor: pointer; min-height: 32px; position: relative; display: inline-flex; align-items: center; gap: 1px; font-size: 15px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 1px 5px; line-height: 1.2; white-space: nowrap; }
 .bag-chip .ico { width: 22px; height: 22px; object-fit: contain; }
 .bag-chip.used { filter: grayscale(1); opacity: .6; }
+.bag-card { text-align: center; }
+.bag-card .item-glow { margin: 8px auto; }
+.bag-card .item-glow.used { animation: none; filter: grayscale(1); opacity: .6; }
+.bag-status { background: #fff3c4; border-radius: 12px; padding: 8px 10px; }
 .bag-chip .stamp { position: absolute; right: -6px; bottom: -8px; font-style: normal; font-size: 9px; font-weight: 800; text-transform: uppercase; color: #fff; background: #8a8fa3; border-radius: 6px; padding: 0 3px; transform: rotate(-8deg); }
 .item-kid { display: flex; justify-content: center; padding: 18px 0 8px; }
 .item-glow { position: relative; width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #fff8d6 0%, #ffe18a 55%, rgba(255, 210, 80, 0) 72%); animation: item-pulse 1.4s ease-in-out infinite alternate; }

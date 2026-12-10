@@ -168,7 +168,7 @@ function bagChip() {
   const r = run();
   const it = ITEMS[r.teamItem];
   if (!it) return '';
-  return `<span class="bag-chip ${r.teamItemUsed ? 'used' : ''}" data-testid="bag-chip" aria-label="Team bag: ${esc(teamBagText())}">🎒<img class="ico" src="art/icon-${r.teamItem}.webp" alt="${it.name}">${r.teamItemUsed ? '<i class="stamp">used</i>' : ''}</span>`;
+  return `<button class="bag-chip ${r.teamItemUsed ? 'used' : ''}" data-act="bagCard" data-testid="bag-chip" aria-label="Team bag: ${esc(teamBagText())}">🎒<img class="ico" src="art/icon-${r.teamItem}.webp" alt="">${r.teamItemUsed ? '<i class="stamp">used</i>' : ''}</button>`;
 }
 
 function hintsBlock(sc) {
@@ -1076,6 +1076,19 @@ export function heroCardModal(i) {
 ` : ''}
     <p><b>Bag:</b> 🧪 ${h.potions} potion${h.potions === 1 ? '' : 's'}</p>
     <p><b>Team bag:</b> ${teamBagText()}</p>
+    <button class="btn big primary" data-act="closeModal">Close</button></div>`;
+}
+
+// Tapping the 🎒 chip in the top bar: what the team packed and whether it's still there.
+export function bagCardModal() {
+  const r = run();
+  const it = ITEMS[r.teamItem];
+  if (!it) return `<div class="card-modal bag-card"><h2>🎒 Team bag</h2><p>The team bag is empty.</p><button class="btn big primary" data-act="closeModal">Close</button></div>`;
+  const status = !r.teamItemUsed ? `Ready! You'll get to use it when the story needs it. ✨`
+    : r.teamItemLost ? 'Oh no, it got dropped along the way.' : 'Already used. Great job, team! ✅';
+  return `<div class="card-modal bag-card" data-testid="bag-card"><h2>🎒 Team bag</h2>
+    <div class="item-glow small${r.teamItemUsed ? ' used' : ''}"><img src="art/icon-${r.teamItem}.webp" alt=""></div>
+    <h3>${esc(it.name)} ${it.icon}</h3><p>${esc(it.desc)}</p><p class="bag-status"><b>${status}</b></p>
     <button class="btn big primary" data-act="closeModal">Close</button></div>`;
 }
 

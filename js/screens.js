@@ -231,6 +231,7 @@ export function modalView() {
   if (m.type === 'dice') inner = diceSheet();
   if (m.type === 'hero') inner = P.heroCardModal(m.i);
   if (m.type === 'tutu') inner = P.tutuCardModal();
+  if (m.type === 'bag') inner = P.bagCardModal();
   if (m.type === 'fact') return `<div class="sheet-bg"></div><div class="sheet fact-sheet" role="dialog">${P.factModal(m.fact)}</div>`;
   if (m.type === 'advInfo') {
     const a = ctx.index.adventures.find((x) => x.id === m.id);
@@ -286,4 +287,5 @@ on('diceN', (d) => { ui.diceN = Number(d.n); ui.diceResult = null; rerender(); }
 on('diceRoll', () => { sfx.rattle(); ui.diceResult = rollPool(ui.diceN, 'hero'); rerender(); });
 on('heroCard', (d) => { ui.modal = { type: 'hero', i: Number(d.i) }; rerender(); });
 on('tutuCard', () => { ui.modal = { type: 'tutu' }; rerender(); });
+on('bagCard', () => { ui.modal = { type: 'bag' }; rerender(); });
 on('closeModal', () => { ui.modal = null; rerender(); });
