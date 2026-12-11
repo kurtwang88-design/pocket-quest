@@ -154,10 +154,30 @@ test('weakenNextFight drops the last non-boss monster, or hurts the boss / lone 
   assert.deepEqual(F.weakenRoster(['boss', 'a'], adv), { roster: ['boss', 'a'], hurt: 0 }, 'only the boss would be left');
   assert.deepEqual(F.weakenRoster(['boss'], adv), { roster: ['boss'], hurt: 0 });
   assert.deepEqual(F.weakenRoster(['a'], adv), { roster: ['a'], hurt: 0 }, 'no monsters would be left');
+  assert.deepEqual(F.weakenRoster(['a', 'b'], adv, 'a'), { roster: ['b'], hurt: null }, 'the monster the story names leaves');
+  assert.deepEqual(F.weakenRoster(['a', 'a', 'b'], adv, 'a'), { roster: ['a', 'b'], hurt: null });
+  assert.deepEqual(F.weakenRoster(['a', 'b'], adv, 'zzz'), { roster: ['a'], hurt: null }, 'named monster absent: last non-boss');
   const run = mkRun(['knight']);
   run.weaken = 1;
   F.startFight(run, { monsters: { ...ADV.monsters } }, { id: 'f', roster: { 1: ['sprite', 'sprite'] } });
   assert.equal(run.fight.monsters.length, 1);
   assert.equal(run.fight.weakened, true);
   assert.equal(run.weaken, 0, 'used up by one fight');
+  // The real snack moments name the monster that leaves (A3 rats, A4 gumdrops).
+  for (const [file, moment] of [['golden-turtle', 'c2-S'], ['christmas-eve', 'c3-S']]) {
+    const a = JSON.parse(readFileSync(new URL(`../data/adventures/${file}.json`, import.meta.url)));
+    const m = a.scenes[moment];
+    const e = m.use.effects.find((x) => x.weakenNextFight);
+    const fightId = m.use.next;
+    for (const size of [['knight'], ['knight', 'healer']]) {
+      const r = mkRun(size);
+      r.weaken = 1;
+      r.weakenMonster = e.monster;
+      const roster = a.scenes[fightId].roster[String(size.length)];
+      F.startFight(r, a, { ...a.scenes[fightId], id: fightId });
+      const count = (list, t) => list.filter((x) => x === t).length;
+      assert.equal(count(r.fight.monsters.map((x) => x.type), e.monster), count(roster, e.monster) - 1, `${moment} ${size.length} hero(es): one ${e.monster} left`);
+      assert.equal(r.weakenMonster, undefined);
+    }
+  }
 });

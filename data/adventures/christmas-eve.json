@@ -658,7 +658,6 @@
       "readAloud": [
         "The gumdrops stop and sniff the air. *Sniff sniff.* \"Sweeeets? Does anybody have SWEETS?\""
       ],
-      "gmRead": "Who brought the snack?",
       "use": {
         "text": [
           "You hold out your snack. One gumdrop gasps, grabs it, and bounces away happily. *Boing, boing, munch!* One fewer gumdrop to worry about!"
@@ -666,13 +665,14 @@
         "next": "c3-5",
         "effects": [
           {
-            "weakenNextFight": 1
+            "weakenNextFight": 1,
+            "monster": "gumdrop"
           }
         ]
       },
       "without": {
         "text": [
-          "No sweets? The gumdrops go \"Hmmph!\" and get VERY sticky and cross."
+          "The gumdrops go \"Hmmph!\" and get VERY sticky and cross."
         ],
         "next": "c3-5"
       }
@@ -976,11 +976,10 @@
       "type": "itemMoment",
       "chapter": 5,
       "item": "rope",
-      "title": "Tied Together",
+      "title": "The Ice Bridge",
       "readAloud": [
         "The ice bridge is long and SO slippery. One wobble and you'll slide all the way back down."
       ],
-      "gmRead": "Who brought the rope?",
       "use": {
         "text": [
           "You tie everyone together with the rope: heroes, Pepper and Tutu. Step… step… step. When Tutu slips, the rope holds him! Nobody falls, and you all reach the other side together."
@@ -989,7 +988,7 @@
       },
       "without": {
         "text": [
-          "No rope? Then everybody holds paws and hands and tries their best to balance!"
+          "Everybody holds paws and hands, takes a deep breath… and steps onto the ice!"
         ],
         "next": "c5-3"
       }
@@ -1178,7 +1177,6 @@
       "readAloud": [
         "The hallway to the throne room is pitch dark. You can hear guards breathing somewhere ahead… *hrrrr… hrrrr…*"
       ],
-      "gmRead": "Who brought the lantern?",
       "use": {
         "text": [
           "Your lantern lights up the hallway, and look: a little side tunnel behind an icicle! You sneak through it and get past one of the guards without a sound."
@@ -1204,7 +1202,7 @@
       "word": "OPEN",
       "picture": "art/word-open.webp",
       "successText": [
-        "The big doors to the throne room creak open… but a Frost Wolf and an Ice Knight jump out!"
+        "The big doors to the throne room creak open… and the castle guards jump out, led by a big Frost Wolf!"
       ],
       "next": "c6-5"
     },

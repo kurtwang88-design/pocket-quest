@@ -341,10 +341,9 @@
       "readAloud": [
         "Pip's tummy rumbles so loudly it echoes around the cave. *GRRRUMBLE!* \"Sorry… baby dragons are always hungry.\""
       ],
-      "gmRead": "Who brought the snack?",
       "use": {
         "text": [
-          "Pip gobbles your snack and does a happy loop in the air. Then he puffs a big, warm bubble, and one of the crabs scuttles away from it!"
+          "Pip gobbles your snack and does a happy loop in the air. Then he puffs a big, warm bubble into the dark cave. *POP!* Something in there squeaks and gets a fright!"
         ],
         "next": "d1-6",
         "effects": [
@@ -410,7 +409,6 @@
       "readAloud": [
         "Deeper in the cave, it's pitch dark. *Drip… drip…*"
       ],
-      "gmRead": "Who brought the lantern?",
       "use": {
         "text": [
           "Your lantern lights up the cave, and there's the jewel wall! In a crack nearby, something sparkles: two gold coins!"
@@ -527,11 +525,10 @@
       "type": "itemMoment",
       "chapter": 2,
       "item": "rope",
-      "title": "Rope Across",
+      "title": "The Wobbly Bridge",
       "readAloud": [
-        "There's the deep hole and the wobbly rope bridge. *Wibble, wobble!*"
+        "There's a deep, deep hole with a wobbly rope bridge across it. *Wibble, wobble!* Far below, the sea goes *WHOOSH*."
       ],
-      "gmRead": "Who brought the rope?",
       "use": {
         "text": [
           "You tie your rope tight across the bridge as an extra handrail. Everyone holds on, and nobody wobbles at all!"
@@ -539,9 +536,6 @@
         "next": "d2-3"
       },
       "without": {
-        "text": [
-          "No extra rope. Hold on tight and balance!"
-        ],
         "next": "d2-2"
       }
     },

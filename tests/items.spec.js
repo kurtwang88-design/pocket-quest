@@ -27,9 +27,15 @@ for (const [adv, pack] of Object.entries(ADVS)) {
             await expect(p.locator('[data-testid=bag-chip].used')).toHaveCount(1);
           }
           if (s.type === 'fight' && s.fight.phase === 'intro' && await p.locator('[data-testid=weakened]').count()) weakened++;
+          // A moment for an item the team didn't pack must not show a GM line or name any item.
+          if (s.type === 'itemMoment' && s.sc.item !== item) {
+            const text = (await p.locator('main').innerText()).replace(/Moon Lantern/g, '');
+            expect(text, s.id).not.toMatch(/GM read|\b(rope|snack|lantern)s?\b/i);
+          }
         },
       });
-      for (const [id, sc] of moments) expect(log.items[id], `${id} (${sc.item})`).toBe(sc.item === item ? 'use' : 'without');
+      // Moments with nothing to say without their item are skipped entirely.
+      for (const [id, sc] of moments) expect(log.items[id], `${id} (${sc.item})`).toBe(sc.item === item ? 'use' : ((sc.without.text || []).length || sc.without.says ? 'without' : undefined));
       if (adv === 'tutu-moon-lantern' && item === 'lantern') expect(log.scenes).toContain('c2-7c');
       else expect(log.scenes).not.toContain('c2-7c');
       if (moments.some(([, sc]) => sc.item === item)) expect(chipChecked).toBe(true);

@@ -39,11 +39,11 @@ export function gearMod(h, key) {
 
 // weakenNextFight (update-spec §1.9): drop the last non-boss monster for this party size.
 // If that would leave no monsters or only the boss, the boss (or the lone monster) starts with 1 damage.
-export function weakenRoster(roster, adv) {
+export function weakenRoster(roster, adv, prefer = null) {
   const list = [...roster];
   const isBoss = (t) => (adv.monsters[t] || {}).rank === 'boss';
-  let idx = -1;
-  for (let i = list.length - 1; i >= 0; i--) if (!isBoss(list[i])) { idx = i; break; }
+  let idx = prefer && !isBoss(prefer) ? list.lastIndexOf(prefer) : -1; // the monster the story names, if it's there
+  if (idx < 0) for (let i = list.length - 1; i >= 0; i--) if (!isBoss(list[i])) { idx = i; break; }
   if (idx >= 0) {
     const left = list.filter((_, i) => i !== idx);
     if (left.length && !left.every(isBoss)) return { roster: left, hurt: null };
@@ -58,10 +58,11 @@ export function startFight(run, adv, scene) {
   let hurt = null;
   const weakened = (run.weaken || 0) > 0;
   if (weakened) {
-    const w = weakenRoster(roster, adv);
+    const w = weakenRoster(roster, adv, run.weakenMonster || null);
     roster = w.roster;
     hurt = w.hurt;
     run.weaken -= 1;
+    delete run.weakenMonster;
   }
   const counts = {};
   roster.forEach((t) => (counts[t] = (counts[t] || 0) + 1));
@@ -92,6 +93,7 @@ export function startFight(run, adv, scene) {
     used: { bigBark: false, goodBoy: false, shield: false },
     gaveUp: false,
     weakened,
+    weakHurt: weakened && hurt !== null,
   };
 }
 

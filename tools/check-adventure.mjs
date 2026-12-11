@@ -33,6 +33,14 @@ for (const [id, s] of Object.entries(sc)) {
   if (s.type === 'itemMoment') {
     if (!['rope', 'snack', 'lantern'].includes(s.item)) errs.push(`${id}: itemMoment item must be rope|snack|lantern`);
     if (!s.use || !s.without || !s.use.next || !s.without.next) errs.push(`${id}: itemMoment needs use.next and without.next`);
+    // The team packed only ONE item: a moment the team reaches without its item must not name any item.
+    if (s.gmRead) errs.push(`${id}: itemMoment must not have gmRead (the app writes the GM line only when the item was packed)`);
+    const w = s.without || {};
+    const shownWithout = (w.text || []).length || w.says;
+    const itemWord = /\b(rope|ropes|snack|snacks|lantern|lanterns)\b/i;
+    const texts = shownWithout ? [s.title, ...(s.readAloud || []), ...(s.says || []).map((x) => x.text), ...(w.text || []), ...(w.says || []).map((x) => x.text)] : [];
+    for (const t of texts) if (t && itemWord.test(t.replace(/Moon Lantern/g, ''))) errs.push(`${id}: names an item in text the team sees without the ${s.item}: "${t.slice(0, 60)}"`);
+    for (const e of (s.use && s.use.effects) || []) if (e.weakenNextFight && e.monster && !(a.monsters || {})[e.monster]) errs.push(`${id}: weakenNextFight monster ${e.monster} undefined`);
   }
   if (s.items) errs.push(`${id}: "items" bonuses were removed in v4.2 (use an itemMoment)`);
   for (const o of s.options || []) if (o.requires && o.requires.teamItem && !['rope', 'snack', 'lantern'].includes(o.requires.teamItem)) errs.push(`${id}: bad requires.teamItem`);

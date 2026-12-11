@@ -17,6 +17,8 @@ export function goto(id) {
   const r = run();
   const sc = adv().scenes[id];
   if (!sc) { console.error('Missing scene', id); return; }
+  // An item moment that has nothing to say without its item is skipped when the team didn't pack it.
+  if (sc.type === 'itemMoment' && !hasItem(sc) && !(sc.without.text || []).length && !sc.without.says) return goto(sc.without.next);
   r.sceneId = id;
   r.sub = {};
   r.fight = null;
@@ -72,7 +74,10 @@ function applyEffects(effects = [], heroIdx = 0) {
       r.teamItemLost = true;
       lines.push((e.text || 'You dropped your [item]!').replace('[item]', name.toLowerCase()) + ` ${ITEMS[r.teamItem] ? ITEMS[r.teamItem].icon : ''}`);
     }
-    if (e.weakenNextFight) r.weaken = (r.weaken || 0) + e.weakenNextFight;
+    if (e.weakenNextFight) {
+      r.weaken = (r.weaken || 0) + e.weakenNextFight;
+      if (e.monster) r.weakenMonster = e.monster; // which monster the story says leaves
+    }
     if (e.escapeHeadStart) r.headStart = (r.headStart || 0) + e.escapeHeadStart;
     if (e.allyJoin) joinAlly(e.allyJoin);
     if (e.buddy) {
@@ -179,26 +184,33 @@ function hintsBlock(sc) {
   return `<p class="gm-read hints"><b>GM read (hints):</b> ${text}</p>`;
 }
 
+function hasItem(sc) {
+  const r = run();
+  return r.teamItem === sc.item && !r.teamItemUsed;
+}
+
 function itemMomentView(sc) {
   const r = run();
   const sub = r.sub;
   const it = ITEMS[sc.item] || { name: sc.item, icon: '🎒' };
-  const have = r.teamItem === sc.item && !r.teamItemUsed;
+  const have = hasItem(sc);
+  // The GM line names the item only when the team packed it; otherwise the scene never mentions it.
+  const gm = { gmNote: sc.gmNote };
   if (!sub.stage && have) {
     // Kid screen: the item, big and glowing, and one big button.
     return `<div class="play-wrap${adv().background ? ' has-bg' : ''}"${bgStyle()}>${topbar(sc.title)}${partyBar()}<main class="scene scene-itemMoment">
-      ${readAloud(sc.readAloud)}${says(sc.says)}${gmBlock(sc)}
+      ${readAloud(sc.readAloud)}${says(sc.says)}${gmBlock({ ...gm, gmRead: `Our team bag has the ${esc(it.name.toLowerCase())}! Who wants to press the button?` })}
       <section class="item-kid" data-testid="item-kid"><div class="item-glow"><img src="art/icon-${sc.item}.webp" alt=""></div></section>
       </main>${actionsBar(`<button class="btn big primary item-use" data-act="itemUse">Use the ${esc(it.name.toLowerCase())}! ${it.icon}</button>`)}</div>`;
   }
   if (sub.stage === 'used') {
     return shell(sc, `<section class="item-used"><div class="item-glow small"><img src="art/icon-${sc.item}.webp" alt=""></div>
-      ${readAloud(sc.use.text)}${(sub.effectLines || []).map((t) => `<p class="effect-line">${md(t)}</p>`).join('')}</section>${potionPicker()}${gmBlock(sc)}`,
+      ${readAloud(sc.use.text)}${(sub.effectLines || []).map((t) => `<p class="effect-line">${md(t)}</p>`).join('')}</section>${potionPicker()}${gmBlock(gm)}`,
       sub.potionPick ? '' : `<button class="btn big primary" data-act="itemNext">Next ▶</button>`);
   }
-  // Nobody packed it (or it was already dropped): the fallback, read by the GM.
-  return shell(sc, `${readAloud(sc.readAloud)}${says(sc.says)}<p class="nobody" data-testid="nobody">(Nobody packed the ${esc(it.name.toLowerCase())})</p>
-    ${readAloud(sc.without.text)}${says(sc.without.says)}${gmBlock(sc)}`,
+  // Not packed (or already used up): the story carries on without it, and never names it.
+  return shell(sc, `<section data-testid="nobody">${readAloud(sc.readAloud)}${says(sc.says)}
+    ${readAloud(sc.without.text)}${says(sc.without.says)}</section>${gmBlock(gm)}`,
     `<button class="btn big primary" data-act="itemNext">Next ▶</button>`);
 }
 
@@ -844,7 +856,7 @@ function fightView(sc) {
 
   switch (f.phase) {
     case 'intro':
-      body = `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${f.weakened ? '<p class="weak-note" data-testid="weakened">One less to fight, thanks to your item! ✨</p>' : ''}${mons}${gmBlock(sc)}`;
+      body = `${art(sc.art)}${readAloud(sc.readAloud)}${says(sc.says)}${f.weakened ? `<p class="weak-note" data-testid="weakened">${f.weakHurt ? 'One monster is already hurt' : 'One less to fight'}, thanks to your item! ✨</p>` : ''}${mons}${gmBlock(sc)}`;
       footer = `<button class="btn big primary" data-act="fightBegin">⚔️ Start the fight!</button>`;
       break;
     case 'heroAction': {

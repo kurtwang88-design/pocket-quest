@@ -205,7 +205,6 @@
       "readAloud": [
         "*CLANG!* The bin lid snaps shut, with Tutu's head inside! \"Mmmf! Help! It smells AMAZING in here, but help!\""
       ],
-      "gmRead": "Who brought the rope?",
       "use": {
         "text": [
           "You tie the rope to the lid handle and everybody pulls. *Heave… POP!* Tutu is free! He's so happy he sniffs extra hard… and finds the baker's dropped coins."
@@ -481,7 +480,6 @@
       "readAloud": [
         "From inside the big tent comes a loud *GRRRRUMBLE*. The Goblin King hasn't had any dinner."
       ],
-      "gmRead": "Who brought the snack?",
       "use": {
         "text": [
           "You roll your snack into the tent. *Munch, munch.* A little voice says: \"Yummy… you're NICE. Come in, come in!\" But two of his goblins jump up: \"NO! The lantern is OURS!\""
@@ -579,7 +577,7 @@
       "readAloud": [
         "Goblins pour out of the tents, waving pots and spoons! And here comes the Goblin King Grumbletoes himself: *STOMP, STOMP!*"
       ],
-      "gmNote": "The Goblin King gives up when he drops to 2 health. Grabbers steal snacks instead of doing damage.",
+      "gmNote": "The Goblin King gives up when he drops to 2 health. Grabbers pinch: if one hits, that hero rolls 1 fewer die on their next attack (never fewer than 1).",
       "roster": {
         "1": [
           "king",
@@ -614,7 +612,7 @@
       "readAloud": [
         "Two goblins run at you, waving spoons! The Goblin King watches and cheers… for YOU!"
       ],
-      "gmNote": "The smaller fight. Grabbers steal snacks instead of doing damage.",
+      "gmNote": "The smaller fight. Grabbers pinch: if one hits, that hero rolls 1 fewer die on their next attack (never fewer than 1).",
       "roster": {
         "1": [
           "grabber"
